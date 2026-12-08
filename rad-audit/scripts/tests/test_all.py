@@ -718,6 +718,86 @@ def test_r42_r45_lana():
     check("R45: ime veleučilišta nije ime autora", ime == "IVA IVIĆ", ime)
 
 
+def test_r46_r49_knin():
+    """R46–R49 — seminarski rad, Veleučilište u Kninu (APA, 8. 12. 2026.).
+    R46: placeholderi „[Naziv studija]", „[STUDENT DOPUNJUJE: …]", „[PROVJERITI: …]"
+    prolazili su (kvar 25). R47: uputnica malim slovom i uputnica na prilog iza
+    literature (kvar 26). R48: institucija s punim APA datumom (kvar 27).
+    R49: citatna skupina s „Uredba (EU) …" nestajala je cijela (kvar 28)."""
+    import tempfile
+    from docx import Document
+    import check_placeholders as PH
+    import check_uputnice as UP
+    import check_citations_authoryear as AY
+
+    def docx_od(redci):
+        d = Document()
+        for r in redci:
+            d.add_paragraph(r)
+        f = tempfile.mktemp(suffix=".docx")
+        d.save(f)
+        return f
+
+    f = docx_od(["VELEUČILIŠTE", "[Naziv studija]", "Student: [Ime Prezime]",
+                 "Izjava. [STUDENT DOPUNJUJE: koje je dijelove sam preradio.]",
+                 "Uroš, V. (2026.). Priručnik [nastavni priručnik]. [PROVJERITI: nakladnik.]"])
+    oznake = sorted(n["oznaka"] for n in PH.nalazi(f))
+    check("R46: četiri radne oznake, svaka jednom", len(oznake) == 4, oznake)
+    check("R46: „[Naziv studija]” je polje predloška",
+          any(o == "[Naziv studija]" for o in oznake), oznake)
+    check("R46: „[STUDENT DOPUNJUJE: …]” je radna napomena",
+          any(o.startswith("[STUDENT DOPUNJUJE:") for o in oznake), oznake)
+    check("R46: „[PROVJERITI: …]” je nepotvrđen podatak",
+          any(o.startswith("[PROVJERITI:") for o in oznake), oznake)
+    f = docx_od(["Smith, J. (2020). Naslov [Doctoral dissertation]. Sveučilište.",
+                 "Ivić I. Naslov [Internet]. 2020 [citirano 2024 ožu 3].",
+                 "Meta. (2025.). Testing [ažurirano 2025.].", "On je [sic] to rekao.",
+                 "Podaci [Data set]. Stranica [Online: pristupljeno 3. 4. 2024.]."])
+    check("R46: APA/Vancouver oznake vrste izvora nisu placeholder",
+          PH.nalazi(f) == [], PH.nalazi(f))
+
+    f = docx_od(["1. Uvod", "Lanac je prikazan dolje (slika 1), a matrica na slici 2.",
+                 "Slika 1. Lanac", "Slika 2. Matrica",
+                 "Tablica 1 povezuje rizike. Popis je u prilogu (prilog 1, tablica 2), v. Tablicu 2.",
+                 "Tablica 1. Rizici", "Literatura i izvori", "Ivić, I. (2020.). Naslov.",
+                 "Prilozi", "Tablica 2. Kontrolni popis"])
+    r = UP.analiziraj(f)
+    check("R47: „(slika 1)” i „na slici 2” su uputnice", r["nespomenuti"] == [], r)
+    check("R47: uputnica na tablicu u prilogu iza literature nije u prazno",
+          r["u_prazno"] == [], r)
+    f = docx_od(["1. Uvod", "Kao na slici iz 19. stoljeća, slika 19. stoljeća.",
+                 "Tablica 1 je dolje.", "Tablica 1. Podaci", "Literatura", "Ivić, I. (2020.). X."])
+    r = UP.analiziraj(f)
+    check("R47: „slika 19. stoljeća” u radu bez slika nije uputnica",
+          r["u_prazno"] == [] and "Slika" not in r["uputnice"], r)
+    f = docx_od(["1. Uvod", "Kako pokazuje tablica 4, rast je stalan.", "Tablica 1 je dolje.",
+                 "Tablica 1. Podaci", "Literatura", "Ivić, I. (2020.). X."])
+    check("R47: uputnica malim slovom na nepostojeću tablicu i dalje pada",
+          UP.analiziraj(f)["u_prazno"] != [])
+
+    k, _ = AY.extract_biblio_keys(
+        "Deseret News. (2024., 12. siječnja). *Naslov*. https://x\n"
+        "Nekić, I. (2024., 9. kolovoza). *Naslov*. Faktograf.hr.")
+    check("R48: institucija s punim datumom ulazi u popis", ("deseret", "2024") in k, k)
+    check("R48: osobni autor s punim datumom i dalje ulazi", ("nekić", "2024") in k, k)
+
+    f = docx_od(["1. Uvod",
+                 "Oznaka je obvezna (Europska komisija, 2026.; Uredba (EU) 2024/1689, čl. 50.).",
+                 "Primjer navodi i Deseret News (2024.) te (Ivić, 2020.).",
+                 "Literatura i izvori",
+                 "Deseret News. (2024., 12. siječnja). Naslov. https://x",
+                 "Europska komisija. (2026.). Guidelines. https://y",
+                 "Ivić, I. (2020.). Naslov. Zagreb: Školska knjiga.",
+                 "Uredba (EU) 2024/1689 Europskog parlamenta i Vijeća od 13. lipnja 2024."])
+    txt, code = capture(AY.main, f)
+    check("R48: „(Deseret News, 2024.)” nije citat bez reference",
+          "deseret" not in txt.split("CITAT BEZ REFERENCE")[-1][:200]
+          if "CITAT BEZ REFERENCE" in txt else True, txt[-400:])
+    check("R49: Europska komisija iz skupine s „Uredba (EU)” nije siroče",
+          "SIROČAD" not in txt or "europska" not in txt.split("SIROČAD")[-1][:200], txt[-400:])
+    check("R49: cijeli primjer je interno konzistentan", code == 0, (code, txt[-400:]))
+
+
 def main():
     tmp = tempfile.mkdtemp(prefix="rad_audit_fixtures_")
     fx = os.path.join(tmp, "fixtures")
@@ -1025,6 +1105,7 @@ def main():
     test_izvori()
     test_manifest()
     test_r42_r45_lana()
+    test_r46_r49_knin()
 
     # --- report ---
     passed = sum(1 for _, ok, _ in RESULTS if ok)

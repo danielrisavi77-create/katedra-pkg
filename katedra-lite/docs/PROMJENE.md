@@ -1,3 +1,9 @@
+# v2.4.3 — učenje sa seminarskog rada (Veleučilište u Kninu, APA 7, 8. 12. 2026.)
+
+Rad je proveden kroz katedra-lite i rad-audit: plan, pisanje, audit, druga verzija. Audit je dao tri lažna nalaza i promašio tri placeholdera; ručna provjera ih je našla. Ograda: `scripts/tests/test_ucenje_2026_12_08.py`, u `bin/testovi.sh`, **baseline 2/7 → 7/7**.
+
+* **Kvar 180 — placeholderi predloška i radne napomene.** `check_placeholders.py` je na radu s „[Ime Prezime]", „[Naziv studija]", „[STUDENT DOPUNJUJE: …]" i „[PROVJERITI: …]" javio „✅ nijedan placeholder" (exit 0). Dodana dva uska uzorka: riječ iz predloška u zagradi i VELIKA OZNAKA s dvotočkom. Poslije: 4 nalaza, exit 1. Sedam legitimnih oznaka vrste izvora (APA „[Doctoral dissertation]", „[Data set]", Vancouver „[Internet]", „[sic]", „[nastavni priručnik]") i dalje 0 nalaza. Isti nalaz u rad-audit je kvar 25.
+
 # v2.4.0 — štednja tokena: jezgra pisanja, jeftiniji audit u orkestratoru, kraći opisi (22. 9. 2026.)
 
 Povod: izmjereni run orkestratora troši 815 k do 1,17 M tokena (`rad-orchestrator/tests/README.md`), a mod 2 učitava ~25 k tokena štiva prije prve rečenice. Ništa ispod ne mijenja HARD/GATE pravila; mijenja se samo KADA se štivo učitava.
