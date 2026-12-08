@@ -41,10 +41,46 @@ from common import LIT_HEADING_RE as HEADING_RE
 # „Index.hr"), a kratice često imaju točku prije godine („UNESCO. (2021)").
 # Primjenjuje se tek NAKON strožeg BIBLIO_LINE_RE i samo na retke popisa
 # literature koji imaju godinu u zagradi.
+# Kvar 27 (seminarski, Knin, 8. 12. 2026.): APA zapis novinskog članka nosi PUN
+# datum u zagradi — „Deseret News. (2024., 12. siječnja)." — pa zagrada nije bila
+# samo godina i jedinica institucionalnog autora nije ušla u popis. Citat
+# „(Deseret News, 2024.)" ispao je CITAT BEZ REFERENCE. Osobni autor s istim
+# datumom („Nekić, I. (2024., 9. kolovoza)") prolazio je preko BIBLIO_LINE_RE.
+# Iza godine sada smije doći zarez i kratak datum (do 30 znakova, bez zagrade).
 BIBLIO_INST_RE = re.compile(
-    r"^[•\-\d\.\)\s]*(.{1,160}?)\s*(?:\.\s*)?\((\d{4}[a-z]?)\.?\)\.?(?:\s|,|$)",
+    r"^[•\-\d\.\)\s]*(.{1,160}?)\s*(?:\.\s*)?\((\d{4}[a-z]?)\.?(?:,\s*[^()]{1,30})?\)\.?(?:\s|,|$)",
     re.UNICODE,
 )
+
+# Kvar 28 (isti rad): citatna skupina s pravnim aktom — „(Europska komisija, 2026.;
+# Uredba (EU) 2024/1689, čl. 50.)" — ima UGNIJEŽĐENU zagradu, pa CITE_AY_RE (koji
+# ne dopušta „(" unutar skupine) ne hvata NIŠTA od nje. Europska komisija ispala
+# je siroče iako je citirana. Kratica od samih velikih slova u zagradi („(EU)",
+# „(EZ)", „(HNB)") nikad nije citat, pa se prije traženja skida na goli tekst;
+# a segment skupine koji nije „Autor, godina" (članak akta) ne smije srušiti
+# ostale segmente — v. _citati_mjesovite_skupine.
+_KRATICA_U_ZAGRADI = re.compile(r"\(([A-ZČĆŠŽĐ]{2,6})\)")
+_SEGMENT_AY = re.compile(r"^[^()]{2,160}?,\s*\d{4}\.?[a-z]?")
+
+
+def _citati_mjesovite_skupine(tekst):
+    """Ključevi iz zagrada s više „;"-segmenata od kojih neki nisu autor-godina.
+
+    CITE_AY_RE traži da SVAKI segment bude „Autor, godina"; skupina u kojoj je
+    jedan segment pravni akt („Uredba EU 2024/1689, čl. 50.") zato propada
+    cijela. Ovdje se svaki segment gleda zasebno; segment bez godine iza zareza
+    jednostavno se preskače (pravni akti nisu autor-godina jedinice).
+    """
+    out = set()
+    for unutra in re.findall(r"\(([^()]{4,400})\)", tekst):
+        if ";" not in unutra:
+            continue
+        for seg in re.split(r"\s*;\s*", unutra):
+            if _SEGMENT_AY.match(seg.strip()):
+                k = C.parse_ay_segment(seg.strip())
+                if k:
+                    out.add(k)
+    return out
 # Uzorak je tražio INICIJAL („Prezime, I. (2007)"), a FPZG Upute traže PUNO IME
 # („Prezime, Ime (2007)"). Zbog toga cijeli popis literature u FPZG obliku nije
 # prolazio raščlambu i svaki citat u tekstu ispadao je siroče. Uz to nije poznavao
@@ -291,8 +327,10 @@ def main(path):
 
     defined, unmatched_lines = extract_biblio_keys(lit)
     cited = set()
+    used_text = _KRATICA_U_ZAGRADI.sub(r"\1", used_text)   # kvar 28
     for inner in CITE_AY_RE.findall(used_text):
         cited |= parse_ay_citation_group(inner)
+    cited |= _citati_mjesovite_skupine(used_text)            # kvar 28
     # narativni oblik — u hrvatskim radovima najčešći
     zagradnih = len(cited)
     cited |= parse_ay_narrative(used_text)

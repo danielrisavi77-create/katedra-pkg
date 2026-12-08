@@ -4542,3 +4542,27 @@ Popravak: `OSError` pri stvaranju symlinka je `skipTest` s razlogom „NIJE izmj
 Sama zaštita u `ciljane_izmjene.py` nije dirana; na CI-ju (Linux i Windows) test i dalje radi.
 
 Ograda: nema — ograda je sam test na CI-ju; ovaj unos samo mijenja pad bez ovlasti u imenovani preskok.
+
+## 180. Placeholder predloška pisan kao naslov i radna napomena s dvotočkom prolazili su kao „nijedan placeholder”
+
+Seminarski rad (Veleučilište u Kninu, 8. 12. 2026.) nosio je četiri radne oznake, a
+`check_placeholders.py` je javio zeleno:
+
+```
+[Naziv studija] · Student: [Ime Prezime]
+[STUDENT DOPUNJUJE: koje je dijelove sam preradio ili napisao, …]
+[PROVJERITI: nakladnik i mjesto prema naslovnici priručnika.]
+✅ nijedan placeholder nije ostao u tekstu.        (exit 0)
+```
+
+`_GENERICKI_RE` je tražio zagradu od SAMIH velikih slova, do 40 znakova. Polje predloška piše
+se kao naslov („Ime Prezime"), a radna napomena ima veliku oznaku, dvotočku i slobodan tekst
+malim slovima, pa ni jedno ni drugo nije upalo. Šira mreža („svaka zagrada s velikim
+početnim slovom") nije rješenje: APA „[Doctoral dissertation]", „[Data set]" i Vancouver
+„[Internet]" legitimno počinju velikim slovom.
+
+Popravak: dva uža uzorka, `_NAPOMENA_RE` (VELIKA OZNAKA od barem tri slova + dvotočka) i
+`_POLJE_PREDLOSKA_RE` (riječ iz predloška: ime, prezime, naziv, studij, student, mentor,
+datum, jmbag, upiši, dopuni…). Poslije: 4 nalaza, exit 1; sedam legitimnih oznaka vrste izvora
+i dalje 0 nalaza. Ograda: `scripts/tests/test_ucenje_2026_12_08.py` (K180), na starom kodu
+2/7, na novom 7/7. Isti nalaz u `rad-audit` je kvar 25 tog kataloga.

@@ -48,6 +48,19 @@ UPUTNICA = re.compile(
     r"\b(Tablic\w*|Sli[kc]\w*|Grafikon\w*|Prikaz\w*|Shem\w*)\s+(" + BROJEVI + r")",
     re.UNICODE)
 
+# Kvar 26 (seminarski, Knin, 8. 12. 2026.): u tekućem tekstu hrvatski pravopis
+# piše „(slika 1)", „na slici 2", „u tablici 3" MALIM slovom, a uzorak gore traži
+# veliko. Rad s dvije uredno uvedene slike dobio je „PRIKAZ KOJI SE NIGDJE NE
+# SPOMINJE: Slika 1, 2". Malo slovo hvata se zasebno i UŽE: samo tablica, slika
+# i grafikon (ne „prikaz" ni „shema", koji su i obične imenice: „prikaz 2019."),
+# bez rednog broja („slika 19. stoljeća") i samo za vrstu prikaza koja u radu
+# stvarno ima natpis — inače bi „slika 3" iz obične rečenice postala uputnica
+# u prazno u radu bez ijedne slike.
+UPUTNICA_MALA = re.compile(
+    r"\b(tablic\w*|sli[kc]\w*|grafikon\w*)\s+(\d+(?:\s*(?:i|te|,|do|–|-)\s*\d+)*)"
+    r"(?!\d)(?!\.\s*[a-zčćžšđ])",
+    re.UNICODE)
+
 # Raspon („1–3", „1 do 3") znači i sve između; nabrajanje („1 i 3") ne znači.
 _RASPON = re.compile(r"(\d+)\s*(?:do|–|—|-)\s*(\d+)")
 
@@ -91,6 +104,17 @@ def analiziraj(put: str) -> dict:
         if mm:
             natpisi.setdefault(mm.group(1), set()).add(int(mm.group(2)))
 
+    # Kvar 26: prikaz u PRILOGU stoji iza popisa literature, pa ga gornja petlja
+    # ne vidi i uputnica „(prilog 2, tablica 3)" ispada „u prazno". Natpisi iza
+    # literature služe samo kao CILJ uputnice; ne ulaze u „nespomenute", da se
+    # rad ne kažnjava za prilog koji tekst ne mora uvoditi rečenicom.
+    prilog: dict[str, set[int]] = {}
+    if m:
+        for odlomak in body[m[-1].end():].split("\n"):
+            mm = NATPIS.match(odlomak.strip())
+            if mm:
+                prilog.setdefault(mm.group(1), set()).add(int(mm.group(2)))
+
     # uputnice: sve osim onih koje su i same natpis
     uputnice: dict[str, set[int]] = {}
     izvor = tijelo + "\n" + "\n".join(cells) + "\n" + sup.get("footnotes", "")
@@ -103,10 +127,16 @@ def analiziraj(put: str) -> dict:
             v = _vrsta(mm.group(1))
             for g in brojevi_uputnice(mm.group(2)):
                 uputnice.setdefault(v, set()).add(g)
+        for mm in UPUTNICA_MALA.finditer(t):
+            v = _vrsta(mm.group(1))
+            if v not in natpisi and v not in prilog:   # kvar 26: samo vrsta s natpisom
+                continue
+            for g in brojevi_uputnice(mm.group(2)):
+                uputnice.setdefault(v, set()).add(g)
 
     u_prazno, nespomenuti = [], []
     for v, brojevi in sorted(uputnice.items()):
-        postoje = natpisi.get(v, set())
+        postoje = natpisi.get(v, set()) | prilog.get(v, set())
         if not postoje:
             u_prazno.append((v, sorted(brojevi), "nijedan prikaz te vrste ne postoji"))
             continue
