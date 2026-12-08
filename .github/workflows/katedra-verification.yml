@@ -104,6 +104,12 @@ jobs:
 
   claude-trigger-eval:
     name: Live Claude trigger eval (auth-gated)
+    # Samo ručno pokretanje (Actions → Katedra Verification → Run workflow).
+    # Eval poziva pravi Claude 72 puta (24 upita × 3) i troši kvotu računa na
+    # svakom PR-u, a mjeri samo okidanje opisa kartica, ne ispravnost koda —
+    # to mjeri „Full package test suite". Na PR-u #75 pao je s
+    # „OAuth token revoked" (0/24 izmjereno), crveno bez ikakve veze s kodom.
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 45
 
