@@ -444,3 +444,18 @@ ih brisao služio bi jednoj svrsi, onemogućavanju provjere podrijetla dokumenta
 Vrijednost koja se upisuje u `dc:creator` je ona koju rad **sam navodi na
 naslovnici**, i alat prijavlja kad se to dvoje razilazi.
 
+
+### Svaka isporučena datoteka, ne samo rad (EFZG ITUP, 19. 12. 2026.)
+
+Korisnik je tražio „da ništa ne piše tko je radio” za **sve** datoteke: rad (.docx, .pdf),
+prezentaciju (.pptx, .pdf), govor i upute. Izmjereno prije čišćenja:
+
+| Datoteka | Što je nosila |
+|---|---|
+| prezentacija iz `pptxgenjs` | `dc:subject` = „PptxGenJS Presentation”, `app.Company` = „PptxGenJS”, `descr` svake slike = puni put s radnog računala (`/home/<korisnik>/rad/slike/…`) |
+| PDF-ovi iz LibreOfficea | `Producer`/`Creator` i datumi u Info rječniku i XMP-u |
+
+`provjeri_metapodatke.py` od v2.4.5 čita i `.pptx` (rad-audit 34) i prijavljuje putove u opisima
+slika. PDF čisti `pikepdf` (brisanje `/Metadata` i Info rječnika). **Nakon što student upiše
+ime i spremi u Wordu ili PowerPointu, program ponovno upisuje autora** — zato se čišćenje
+ponavlja kao zadnji korak, nad datotekama koje student stvarno šalje.

@@ -1,3 +1,11 @@
+# v2.4.5 — učenje sa seminara EFZG ITUP (KeePass, 19. 12. 2026.)
+
+* **Overlay `efzg-itup-seminarski`** (razina course, `--predmet itup`) iz pisane upute nositelja: 17 točaka redom, 30–50 stranica, TNR 12 / prored 1,5, izlaganje do 20 minuta, predaja kao e-knjiga + Google obrazac + e-pošta. Raspon riječi 7000–12000 izveden iz izmjerene gustoće rada (11 771 riječ na 50 stranica) da zamijeni naslijeđenih 3000–4000 iz `efzg.json`, koje su s uputom proturječne. Registry regeneriran `--bez-admisije` (advisory).
+* **`obrana.md` §1a** — seminarska prezentacija „kao da ju je radio student”: šest stavki koje je korisnik tražio (naslov centriran, crn, TNR, bez broja; bez znakova natuknica; boja samo po značenju; „O autoru” bez slike; govor izvan bilješki; iste snimke kao rad) i pravilo da se handouti grade iznova nakon svake izmjene prezentacije. Scenarij: 15–20 min = 1.600–2.000 riječi, mjeri se prije isporuke.
+* **`pisanje.md` §5.2** — druga pojava stavki iz §5.1 i nove: rodno neutralno prvo lice kad je ime prazno, slika na stranici prve uputnice (mjereno iz PDF-a), tablice fiksne širine = širina teksta, boje tablica po značenju, popisi prikaza na novoj stranici.
+* **`predaja.md`** — metapodaci se čiste u svim isporukama (pptx, pdf), i ponovno nakon što student upiše ime.
+* Motor: rad-audit kvarovi 32–34 (v. `rad-audit/references/PROMJENE.md`).
+
 # v2.4.4 — profil VMMK Knin i učenje sa seminarskog rada (Knin, 19. 12. 2026.)
 
 Sesija: seminarski „Utjecaj internetske trgovine na domaća poduzeća” (Poslovna ekonomija, VMMK Knin), vođen ručno po rad-orchestrator 1a. Nadovezuje se na v2.4.3 (Knin, 8. 12.). Prvi prolaz gatea s novim profilom dao je 6 nalaza; 4 su bila lažna i popravljena su, jedan stvaran kratki odlomak je dopunjen. Ograda: `scripts/tests/test_ucenje_2026_12_19.py` u `bin/testovi.sh`, **baseline 10/15 → 15/15**.

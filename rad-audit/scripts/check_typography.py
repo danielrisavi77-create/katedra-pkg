@@ -133,8 +133,11 @@ def main(path, navodnici=None):
     # koristi. Provjera je na stvarnom radu prijavila 18 ispravnih umetanja.
     # Pogrešna provjera nije stroža provjera, nego provjera koja uči autora krivo.
 
-    pct_bez = len(re.findall(r"\d%", t))
-    pct_sa = len(re.findall(r"\d[\s\u00a0]%", t))
+    # Kvar rad-audit 33: percent-kodiranje u URL-ovima („…WP6%20-01-…") brojalo
+    # se kao „45%", pa je rad s dosljednim „22 %" dobivao nalaz o nedosljednosti.
+    t_bez_url = re.sub(r"(?:https?://|www\.)\S+", " ", t)
+    pct_bez = len(re.findall(r"\d%", t_bez_url))
+    pct_sa = len(re.findall(r"\d[\s\u00a0]%", t_bez_url))
     if pct_bez and pct_sa:
         findings.append(f"⚠ postotak nedosljedno: {pct_bez}× (45%) i {pct_sa}× (45 %) — "
                         f"odaberi jedan oblik i drži ga kroz cijeli rad")

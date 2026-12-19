@@ -6,6 +6,7 @@
     "_support_catalog.json",
     "efzg.json",
     "fpzg.json",
+    "overlays/efzg-itup-seminarski.json",
     "overlays/efzg-rfir-seminarski.json",
     "overlays/efzg-rfir.json"
   ],
@@ -102,6 +103,24 @@
         "faculty": "fpzg"
       },
       "source": "fpzg.json"
+    },
+    {
+      "alias": "Informacijske tehnologije u uredskom poslovanju",
+      "context": {
+        "faculty": "efzg",
+        "work_type": "seminarski",
+        "course": "itup"
+      },
+      "source": "overlays/efzg-itup-seminarski.json"
+    },
+    {
+      "alias": "ITUP",
+      "context": {
+        "faculty": "efzg",
+        "work_type": "seminarski",
+        "course": "itup"
+      },
+      "source": "overlays/efzg-itup-seminarski.json"
     },
     {
       "alias": "novinarstvo",

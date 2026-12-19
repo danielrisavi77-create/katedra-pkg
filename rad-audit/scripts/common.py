@@ -337,8 +337,8 @@ LOKATOR = (r"(?:\s*[:,]\s*(?:str\.|s\.|p\.|pp\.)?\s*"
 # HR APA: točka iza godine je dopuštena — "(Čavlek i sur., 2011.)"
 _AY_NAPOMENA = r"(?:\s*,\s*[^;()]{1,80})?"
 CITE_AY_RE = re.compile(
-    r"\(([^()]{2,160}?,\s*\d{4}\.?[a-z]?" + LOKATOR + _AY_NAPOMENA +
-    r"(?:\s*;\s*[^()]{2,160}?,\s*\d{4}\.?[a-z]?" + LOKATOR + _AY_NAPOMENA + r")*)\)"
+    r"\(([^()]{2,160}?,\s*\d{4}\.?[a-z]?\.?" + LOKATOR + _AY_NAPOMENA +
+    r"(?:\s*;\s*[^()]{2,160}?,\s*\d{4}\.?[a-z]?\.?" + LOKATOR + _AY_NAPOMENA + r")*)\)"
 )
 
 # Narativni citat: "Faulkner (2001.)", "Hall, Prayag i Amore (2018.)".
@@ -357,7 +357,7 @@ CITE_AY_NARRATIVE_RE = re.compile(
     r"(?:[\s,]+(?:i|te|sur\.|suradnici|dr\.|van|von|de|del|di|da"
     r"|[A-ZČĆŽŠĐ][\wÀ-ɏ'’\-]+))*"
     r"(?:\s+" + _MALA_RIJEC + r"){0,2})"
-    r"\s*\((\d{4})\.?([a-z]?)" + LOKATOR + r"\)"
+    r"\s*\((\d{4})\.?([a-z]?)\.?" + LOKATOR + r"\)"
 )
 
 # Čestice u prezimenu ("van der Zwan", "de Vries", "von Hayek"). Ključ se gradi od
@@ -479,7 +479,7 @@ def parse_ay_segment(seg):
     # Kvar 29: posredni citat bez „citirano" — „(Panian, prema Babić i sur., 2011)".
     # Ključ je SEKUNDARNI izvor (onaj s godinom), kao u R42; prvi autor nije u popisu.
     seg = re.sub(r"^[^,;()]{1,60}?,\s*prema\s+", "", seg.strip(), flags=re.IGNORECASE)
-    m = re.match(r"\s*(.+?),\s*(\d{4})\.?([a-z]?)" + LOKATOR +
+    m = re.match(r"\s*(.+?),\s*(\d{4})\.?([a-z]?)\.?" + LOKATOR +
                  r"(?:\s*,\s*[^;()]{1,80})?\s*$", seg)
     if not m:
         return None
