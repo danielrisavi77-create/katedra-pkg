@@ -48,7 +48,10 @@ from common import LIT_HEADING_RE as HEADING_RE
 # datumom („Nekić, I. (2024., 9. kolovoza)") prolazio je preko BIBLIO_LINE_RE.
 # Iza godine sada smije doći zarez i kratak datum (do 30 znakova, bez zagrade).
 BIBLIO_INST_RE = re.compile(
-    r"^[•\-\d\.\)\s]*(.{1,160}?)\s*(?:\.\s*)?\((\d{4}[a-z]?)\.?(?:,\s*[^()]{1,30})?\)\.?(?:\s|,|$)",
+    # Kvar 29 (VMMK Knin, 19. 12. 2026.): hrvatski veleučilišni oblik piše
+    # „DZS (2025.a): Naslov" — sufiks iza TOČKE i DVOTOČKA iza zagrade. Oboje je
+    # ovdje padalo, pa je svaka institucionalna jedinica bila „citat bez reference".
+    r"^[•\-\d\.\)\s]*(.{1,160}?)\s*(?:\.\s*)?\((\d{4}(?:\.?[a-z](?![a-z]))?)\.?(?:,\s*[^()]{1,30})?\)[.:]?(?:\s|,|$)",
     re.UNICODE,
 )
 
@@ -122,7 +125,7 @@ BIBLIO_LINE_RE = re.compile(
     r"[A-ZČĆŠŽĐ][\wčćžšđ\-]+(?:\s+[A-ZČĆŠŽĐ][\wčćžšđ\-]+){0,2})"
     r"\s*,\s*"
     r"(?:[A-ZČĆŠŽĐ]\.(?:\s*[A-ZČĆŠŽĐ]\.)*|[A-ZČĆŠŽĐ][\wčćžšđ\-]+)"
-    r"\s*.{0,120}?\(?(\d{4}[a-z]?)\)?",
+    r"\s*.{0,120}?\(?(\d{4}(?:\.?[a-z](?![a-z]))?)\)?",
     re.IGNORECASE | re.UNICODE,
 )
 
@@ -219,14 +222,14 @@ def extract_biblio_keys(lit_text):
             # Ključ ide kroz ZAJEDNIČKI `kljuc_prezimena`, isti koji koriste oba
             # parsera citata u tekstu. Dok je svaka strana gradila ključ po svome,
             # „Van der Zwan" je iz teksta bio „van", a iz popisa „zwan".
-            keys.add((C.kljuc_prezimena(m.group(1)), m.group(2).lower()))
+            keys.add((C.kljuc_prezimena(m.group(1)), m.group(2).replace(".", "").lower()))
         else:
             mi = BIBLIO_INST_RE.match(line)
             if mi:
                 autor = mi.group(1).strip(" \t,.;:")
                 kljuc = C.kljuc_prezimena(autor)
                 if kljuc:
-                    keys.add((kljuc, mi.group(2).lower()))
+                    keys.add((kljuc, mi.group(2).replace(".", "").lower()))
                     continue
             # Kvar 93 (nađen na stvarnom FER seminaru): u hrvatskom i tehničkom
             # obliku popisa godina stoji na KRAJU jedinice, bez zagrada:
@@ -260,6 +263,13 @@ _POSVOJNI = re.compile(
 def _osnova(prezime):
     """Skini hrvatske padežne nastavke: Albersa→Albers, Faulkneru→Faulkner,
     i posvojne pridjeve: Putnamovim→Putnam, Closina→Closa, Thinusinu→Thinus."""
+    # Kvar 29: kratica institucije sklanja se SPOJNICOM — „DZS-u (2025.a)",
+    # „HNB-a". Spojnica s padežnim nastavkom nije dvostruko prezime
+    # („Lopez-Zafra"), pa se skida samo kad je iza nje kratak padežni nastavak.
+    if "-" in prezime:
+        glava, _, rep = prezime.rpartition("-")
+        if rep in ("a", "e", "i", "u", "om", "em", "ju", "ov", "ova", "ovu", "ovom") and glava:
+            yield glava
     m = _POSVOJNI.search(prezime)
     if m and len(prezime) - len(m.group(0)) >= 4:
         korijen = prezime[: -len(m.group(0))]
@@ -267,6 +277,10 @@ def _osnova(prezime):
         # Closa → Closin-: korijen gubi završno -a koje prezime ima
         yield korijen + "a"
         yield korijen + "e"
+    # Kvar 29: institucija u pridjevskom obliku sklanja se ženskim nastavkom
+    # -oj („Europskoj komisiji (2026)") prema „Europska komisija (2026)" u popisu.
+    if prezime.endswith("oj") and len(prezime) >= 6:
+        yield prezime[:-2] + "a"
     for n in ("ovima", "ima", "ova", "ove", "ovi", "om", "ju", "u", "a", "e", "i"):
         if prezime.endswith(n) and len(prezime) - len(n) >= 4:
             korijen = prezime[: -len(n)]

@@ -120,6 +120,10 @@ def analiziraj(put: str) -> dict:
     izvor = tijelo + "\n" + "\n".join(cells) + "\n" + sup.get("footnotes", "")
     for odlomak in izvor.split("\n"):
         t = odlomak.strip()
+        # Kvar 31: redak sadržaja ili popisa prikaza („Popis tablica, grafikona i
+        # slika<TAB>19") nije uputnica; broj iza tabulatora je stranica.
+        if re.search(r"\t\s*\d{1,4}$", odlomak):
+            continue
         pocetak = NATPIS.match(t)
         for mm in UPUTNICA.finditer(t):
             if pocetak and mm.start() == 0:

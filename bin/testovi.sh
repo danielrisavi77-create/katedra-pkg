@@ -100,6 +100,7 @@ pokreni "katedra-lite: pretraga ranijih verzija" python3 "$KORIJEN/katedra-lite/
 pokreni "katedra-lite: stari kvarovi" python3 "$KORIJEN/katedra-lite/scripts/tests/test_stari_kvarovi.py"
 pokreni "katedra-lite: učenje 22. 9. 2026." python3 "$KORIJEN/katedra-lite/scripts/tests/test_ucenje_2026_09_22.py"
 pokreni "katedra-lite: učenje 8. 12. 2026." python3 "$KORIJEN/katedra-lite/scripts/tests/test_ucenje_2026_12_08.py"
+pokreni "katedra-lite: učenje 19. 12. 2026. (VMMK Knin)" python3 "$KORIJEN/katedra-lite/scripts/tests/test_ucenje_2026_12_19.py"
 # Kvar 32: registry je bio stale od v1.9.3 i nitko nije primijetio, jer --check nije
 # bio u suiti. Zakrpa profila bez ponovne admisije od sada je crvena skupina.
 pokreni "katedra-lite: registar fakulteta" python3 "$KORIJEN/katedra-lite/scripts/profile_registry.py" --check

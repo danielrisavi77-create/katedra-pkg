@@ -796,7 +796,68 @@ def test_r46_r49_knin():
     check("R49: Europska komisija iz skupine s „Uredba (EU)” nije siroče",
           "SIROČAD" not in txt or "europska" not in txt.split("SIROČAD")[-1][:200], txt[-400:])
     check("R49: cijeli primjer je interno konzistentan", code == 0, (code, txt[-400:]))
+def test_r50_r51_knin():
+    """R50–R51 — lažni nalazi na seminaru VMMK Knin (19. 12. 2026.): hrvatski
+    veleučilišni oblik „DZS (2025.a): Naslov" i polja s izračunatom vrijednošću."""
+    import common as C
+    import check_citations_authoryear as B
+    import check_fields as F
+    k, _ = B.extract_biblio_keys(
+        "DZS (2025.a): Usage of ICT in enterprises. Dostupno na: https://dzs.gov.hr.\n"
+        "Eurostat (2026): Baza podataka. Dostupno na: https://ec.europa.eu.\n"
+        "Amazon.com, Inc. (2026.b): Fourth quarter results. Dostupno na: https://ir.aboutamazon.com.\n"
+        "Babić, R., Krajnović, A. (2011): Dosezi elektroničke trgovine. Oeconomica Jadertina 2, 48-68.")
+    check("R50: „DZS (2025.a):” daje ključ dzs/2025a", ("dzs", "2025a") in k, k)
+    check("R50: dvotočka iza zagrade ne ruši institucionalnu jedinicu", ("eurostat", "2026") in k, k)
+    check("R50: korporativni autor sa sufiksom iza točke", ("amazon.com", "2026b") in k, k)
+    check("R50: osobni autor s dvotočkom i dalje", ("babić", "2011") in k, k)
+    s, bez = B.uskladi_kljuceve({("dzs-u", "2025a"), ("europskoj", "2026")},
+                                {("dzs", "2025a"), ("europska", "2026")})
+    check("R50: „DZS-u” i „Europskoj” pronalaze jedinicu", not bez and not s, (s, bez))
+    check("R50: dvostruko prezime nije padež", ("lopez", "2025") not in {
+        (o, "2025") for o in B._osnova("lopez-zafra")}, list(B._osnova("lopez-zafra")))
+    check("R50: „Panian, prema Babić i sur., 2011” daje sekundarni izvor",
+          C.parse_ay_segment("Panian, prema Babić i sur., 2011, str. 49") == ("babić", "2011"),
+          C.parse_ay_segment("Panian, prema Babić i sur., 2011, str. 49"))
+    check("R51: SEQ s izračunatom vrijednošću nije prazno polje",
+          F.prazna_polja('<w:fldSimple w:instr="SEQ Tablica \\* ARABIC"><w:r><w:t>1</w:t></w:r></w:fldSimple>') == 0)
+    check("R51: SEQ bez vrijednosti jest prazno polje",
+          F.prazna_polja('<w:fldSimple w:instr="SEQ Tablica \\* ARABIC"/>') == 1)
+    check("R51: TOC bez separate jest prazno polje",
+          F.prazna_polja('<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText> TOC \\o </w:instrText></w:r>'
+                         '<w:r><w:fldChar w:fldCharType="end"/></w:r>') == 1)
+    check("R51: PAGEREF s brojem nije prazno polje",
+          F.prazna_polja('<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText> PAGEREF _Ref1 \\h </w:instrText></w:r>'
+                         '<w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>13</w:t></w:r>'
+                         '<w:r><w:fldChar w:fldCharType="end"/></w:r>') == 0)
 
+
+    # R52 — kvar 31: natpis i uputnica kao polja (fldSimple) i redak popisa s brojem stranice
+    import tempfile as _tf, zipfile as _zf
+    from docx import Document as _D
+    import common as _C
+    import check_uputnice as _UP
+    d = _D()
+    d.add_paragraph("Podaci su u tablici X.")
+    d.add_paragraph("Tablica X. Naslov tablice")
+    d.add_paragraph("Popis tablica, grafikona i slika\t19")
+    f = _tf.mktemp(suffix=".docx"); d.save(f)
+    z = _zf.ZipFile(f); dio = {n: z.read(n) for n in z.namelist()}; z.close()
+    x = dio["word/document.xml"].decode("utf-8")
+    pole = lambda instr, v: ('<w:fldSimple w:instr="%s"><w:r><w:t>%s</w:t></w:r></w:fldSimple>' % (instr, v))
+    x = x.replace("<w:t>Podaci su u tablici X.</w:t></w:r>",
+                  '<w:t xml:space="preserve">Podaci su u tablici </w:t></w:r>' + pole("REF _Ref1 \\h", "1") + "<w:r><w:t>.</w:t></w:r>")
+    x = x.replace("<w:t>Tablica X. Naslov tablice</w:t></w:r>",
+                  '<w:t xml:space="preserve">Tablica </w:t></w:r>' + pole("SEQ Tablica \\* ARABIC", "1") + '<w:r><w:t xml:space="preserve">. Naslov tablice</w:t></w:r>')
+    dio["word/document.xml"] = x.encode("utf-8")
+    with _zf.ZipFile(f, "w") as z:
+        for n, b in dio.items():
+            z.writestr(n, b)
+    body, _, _ = _C.load_docx_text(f)
+    check("R52: natpis sa SEQ poljem čita se s brojem", "Tablica 1. Naslov tablice" in body, body[:200])
+    check("R52: uputnica s REF poljem čita se s brojem", "u tablici 1." in body, body[:200])
+    r = _UP.analiziraj(f)
+    check("R52: redak popisa „… slika<TAB>19” nije uputnica u prazno", not r["u_prazno"], r["u_prazno"])
 
 def main():
     tmp = tempfile.mkdtemp(prefix="rad_audit_fixtures_")
@@ -1106,6 +1167,7 @@ def main():
     test_manifest()
     test_r42_r45_lana()
     test_r46_r49_knin()
+    test_r50_r51_knin()
 
     # --- report ---
     passed = sum(1 for _, ok, _ in RESULTS if ok)

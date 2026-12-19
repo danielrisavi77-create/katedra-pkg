@@ -668,3 +668,57 @@ alati): kratica od samih velikih slova u zagradi skida se prije traženja („(E
 `_citati_mjesovite_skupine` gleda svaki „;"-segment zasebno i preskače segment bez godine iza
 zareza. Pravni akt time ne postaje izmišljen ključ (uredba, 2024). Poslije na prvoj verziji
 rada: 11 definirano, 11 citirano, „✓ interno konzistentno", exit 0. Testovi: R49.
+
+## 29. Hrvatski veleučilišni oblik „DZS (2025.a): Naslov” nije prepoznat, pa je pola popisa bilo bez reference
+
+Upute VMMK Knin traže „Prezime, I. (GODINA): Naslov” i sufiks iza točke („2015.a”).
+`BIBLIO_INST_RE` je iza zagrade dopuštao samo točku, razmak ili zarez, a godinu samo kao
+`2015a`; uz to „DZS-u (2025.a)” i „Europskoj komisiji (2026)” nisu svođeni na osnovu, a
+„(Panian, prema Babić i sur., 2011)” davao je ključ prvog autora:
+
+```
+(11 redaka u popisu literature sadrži godinu ali nije prepoznato …)
+Definirano u popisu literature (prezime+godina): 7
+⚠ CITAT BEZ REFERENCE: [('amazon.com','2026a'), ('dzs','2025a'), … ('panian','2011')]   (12)
+```
+
+Popravak: godina `\d{4}(\.?[a-z])?` uz normalizaciju ključa bez točke; dvotočka iza zagrade;
+`_osnova` skida padež iza spojnice samo kad je rep kratak padežni nastavak („DZS-u”, ne
+„Lopez-Zafra”) i svodi pridjevsko „-oj” na „-a”; „X, prema Y, godina” daje ključ Y (kao R42).
+Poslije: 15 definiranih, `CITAT BEZ REFERENCE: nema`, siročadi nema. Testovi: skupina R50.
+
+## 30. Polja s izračunatom vrijednošću prijavljivana su kao „živa polja koja bi ostala prazna”
+
+`check_fields.py` je nalaz davao čim se u XML-u pojavi niz „SEQ”, „REF” ili „PAGEREF”, a
+`updateFields` nije postavljen. Rad čija su sva polja nosila vrijednost (SEQ „1”, REF „2”,
+PAGEREF „13”, sadržaj izračunat iz rendera) dobio je:
+
+```
+updateFields u settings.xml: NE   ⚠ dokument ima živa polja koja bi ostala prazna
+REZULTAT: ⚠ ima nalaza
+```
+
+Postavljanje `updateFields` tu bi bilo štetno: Word bi pri otvaranju nudio osvježavanje
+koje ništa ne mijenja, a korisnika uči da klikne „Da” na svaki dokument.
+
+Popravak: `prazna_polja(x)` broji samo polja bez prikazane vrijednosti (fldSimple bez
+`<w:t>`, složeno polje bez `separate` ili bez teksta iza njega). Poslije: `✓ polja/zaštita
+uredni`; polje bez vrijednosti i dalje daje ⚠. Testovi: skupina R51.
+
+## 31. Natpisi i uputnice kao Word polja nisu se vidjeli, a redak popisa „…slika<TAB>19” bio je uputnica u prazno
+
+`load_docx_text` je uzimao `p.text` iz python-docx-a, koji ne čita `w:fldSimple`. Rad s
+SEQ natpisima i REF uputnicama (9 prikaza, 10 uputnica, sve s izračunatom vrijednošću)
+dao je natpis „Tablica . Naslov” i uputnicu „u tablici .”, pa F2 nije našao nijedan prikaz.
+Jedino što je ostalo bio je redak sadržaja s brojem stranice iza tabulatora:
+
+```
+  nema prikaza s natpisom
+⚠ UPUTNICA U PRAZNO (1):
+   • tekst upućuje na Slika 19, a postoje samo 1–2
+```
+
+Popravak: `tekst_odlomka(p)` čita svaki `w:t` u redoslijedu (uz `w:tab`/`w:br` kao
+python-docx), bez tekstnih okvira i obrisanog teksta; F2 preskače redak koji završava
+tabulatorom i brojem (sadržaj, popis prikaza). Poslije: „Grafikon 3 · Slika 2 · Tablica 4,
+✓ svaka uputnica pogađa postojeći prikaz”. Testovi: skupina R52.

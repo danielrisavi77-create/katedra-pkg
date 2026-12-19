@@ -1,6 +1,6 @@
 ---
 name: rad-orchestrator
-description: "Orkestrator faza rada (plan, pisanje, audit, predaja) kroz Workflow tool nad stvarnim katedra-lite skriptama i satelitima: paralelni audit s lens budgetom, povratak na raniju fazu, pitanja za autora, rad_docx mod za gotov rad. Aktiviraj na 'pokreni orkestrator', 'provuci rad kroz sve faze', 'audit + predaja u jednom'. Skup je: ne za jedan izolirani zadatak. v2.4.3."
+description: "Orkestrator faza rada (plan, pisanje, audit, predaja) kroz Workflow tool nad stvarnim katedra-lite skriptama i satelitima: paralelni audit s lens budgetom, povratak na raniju fazu, pitanja za autora, rad_docx mod za gotov rad. Aktiviraj na 'pokreni orkestrator', 'provuci rad kroz sve faze', 'audit + predaja u jednom'. Skup je: ne za jedan izolirani zadatak. v2.4.4."
 ---
 
 # RAD-ORCHESTRATOR — više skillova po fazi, kroz stvarne skripte
@@ -129,6 +129,25 @@ Tada glavna sesija sama vodi iste faze **istim skriptama i istim redoslijedom**:
 Razlika prema Workflowu se mora reći korisniku: nema lens budgeta ni automatskog rollbacka,
 pa glavna sesija sama pazi na pravila 2 i 5. Kvar u paketu koji pritom nađe i dalje ide u
 `.katedra/nalazi_paketa.md`, pa kroz `katedra` (pravilo 7).
+
+### 1b. Seminarski za fakultet izvan registryja (provjereno: VMMK Knin, 19. 12. 2026.)
+
+- **Profil prvo, rad poslije.** Ako za ustanovu postoji `katedra-lite/references/fakulteti/<slug>.json`
+  izvan registryja (`veleknin`, `hks-fzs`, `libertas`), projekt ide s
+  `stanje_init.py --fakultet-izvan-registryja <slug> --ogranicenje "…"`, a svaki gate s
+  `--profil <KATEDRA_SKILL>/references/fakulteti/<slug>.json`. Bez profila `dijelovi`
+  puca, a `pravila`, `literatura` i `dosljednost` ostaju „preskočeno”, pa audit izgleda
+  zeleniji nego što jest. U Knin sesiji tek je prolaz s profilom našao 4 lažna nalaza
+  paketa (katedra-lite 181-184) i jedan stvaran kratki odlomak.
+- **Upute s .doc linka** ne prolaze proxy ni WebFetch; tekst se čita kroz Google Docs viewer
+  u pregledniku (`docs.google.com/viewer?url=…`).
+- **`dosljednost`** traži `.katedra/claims.jsonl`; na seminaru bez evidence pipelinea gate to
+  javlja kao „nije pokrenuto”. To se korisniku kaže, ne prešućuje.
+- **Kad se docx gradi docx-js-om mimo `rad-docx`** (ručni put, 1a):
+  - docx-js u separator i continuationSeparator fusnote upisuje zalutali `<w:footnoteRef/>`, pa crta iznad fusnota ostaje i kad se `<w:separator/>` obriše. Sadržaj obje fusnote (id -1 i 0) zamijeni praznim odlomkom: `<w:p><w:pPr><w:spacing w:after="0"/></w:pPr></w:p>`.
+  - Sadržaj i popisi prikaza: statični, s brojevima stranica iz LibreOffice rendera, u petlji dok se karta stranica ne ustali (2-4 prolaza). SEQ, REF i PAGEREF nose izračunatu vrijednost (`SimpleField(instr, cached)`), pa dokument ne treba `updateFields`.
+  - Svako polje obavezno ima vrijednost. Prazno polje u Wordu bez osvježavanja ostaje prazno (rad-audit 30).
+  - Na kraju `validate.py` i pregled rendera stranica: naslovnica, sadržaj, stranica s fusnotom, tablica, grafikon, literatura, popis prikaza.
 
 ## 4. Što je gdje
 

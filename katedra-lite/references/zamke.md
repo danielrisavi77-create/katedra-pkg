@@ -4566,3 +4566,64 @@ Popravak: dva uža uzorka, `_NAPOMENA_RE` (VELIKA OZNAKA od barem tri slova + dv
 datum, jmbag, upiši, dopuni…). Poslije: 4 nalaza, exit 1; sedam legitimnih oznaka vrste izvora
 i dalje 0 nalaza. Ograda: `scripts/tests/test_ucenje_2026_12_08.py` (K180), na starom kodu
 2/7, na novom 7/7. Isti nalaz u `rad-audit` je kvar 25 tog kataloga.
+
+## 181. Sufiks „2025.a” čitan je kao točka iza godine, pa je profil bez točke rušio ispravne citate
+
+VMMK Knin upute same propisuju sufiks iza točke („2015.a / 2015.b”). `parse_author_year`
+je svaku točku iza četiri znamenke brojao kao `year_has_dot=True`, pa je `check_rules` uz
+profil `veleknin` (`tocka_iza_godine: false`) javio:
+
+```
+❌ točka iza godine u citatu   44/51 citata u traženom obliku
+    → s točkom: (Amazon.com, 2026.a) ×3 · (DZS, 2025.a) · (DZS, 2025.b) · DZS-u (2025.a)
+```
+
+Popravak: `_tocka_iza_godine(dot, suffix)` vraća `None` kad iza točke odmah slijedi sufiks;
+takav citat se ne broji ni u jednu stranu. Poslije: `44/44 … ✅`. Ključ i dalje nosi sufiks
+(`dzs:2025a`). Gdje: `citation_dialects.py`. Ograda: K181 u `test_ucenje_2026_12_19.py`.
+
+## 182. Stavke numeriranog popisa mjerene su kao odlomci ispod praga
+
+`check_paragraphs.py` je zvao `H.ucitaj(rad)` bez `bez_nabrajanja`, iako `hr_text` tu
+zastavicu ima upravo za geometriju proze. Tri istraživačka pitanja u Uvodu postala su
+„odlomci” od 1-2 retka:
+
+```
+✗ ISPOD 5 redaka: 4
+    [1] Koje prilike i prijetnje internetska trgovina donosi domaćim poduzećima?…
+    [2] Kako regulatorne promjene Europske unije iz 2026. godine mijenjaju uvjete…
+```
+
+Popravak: `H.ucitaj(args.rad, bez_nabrajanja=True)`. Poslije ostaje samo stvarni kratki
+odlomak („Predmet rada…”, 3 retka), koji je potom i dopunjen. Gdje: `check_paragraphs.py`.
+Ograda: K182.
+
+## 183. Izjava o korištenju AI alata brojana je kao poglavlje bez ijednog citata
+
+`check_argument.je_literatura` izuzima popise, sažetak i priloge, ali ne izjave. Rad s
+„Izjavom o korištenju AI alata” (VMMK uzor je ima) dobivao je savjetodavni ❌:
+
+```
+Izjava o korištenju AI alata   0 cit. (  0.0/1000)  ← nijedan citat
+❌ citatna gustoća: bez citata: Izjava o korištenju AI alata
+```
+
+Popravak: naslov koji počinje s „izjava” nije poglavlje tijela (izjava o AI alatima, o
+izvornosti, o autorstvu). Zaključak bez citata i dalje se prikazuje kao do sada. Gdje:
+`check_argument.py`. Ograda: K183.
+
+## 184. Korporativni autor i sufiks iza točke blokirali su predaju u provjeri popisa literature
+
+`provjeri_literaturu.py` je „Amazon.com, Inc. (2026.a): …” čitao kao osobu: zarez iza
+naziva + „Inc” = „puno ime”, a „(2026.” = godina s točkom. Dva ❌ koja blokiraju predaju:
+
+```
+❌ Amazon.com, Inc. (2026.a): Form 10-K …
+     ❌ puno ime autora, a profil traži inicijal
+     ❌ godina s točkom ((2026.), a profil ju ne traži
+```
+
+Popravak: `NEOSOBNI_TVRTKA` (Inc, Ltd, LLC, plc, Corp, GmbH, AG, S.A., d.o.o., d.d.) iza
+prvog zareza znači neosobni izvor; točka iza koje slijedi sufiks i zagrada („2015.a)”) nije
+točka iza godine. Poslije: `0 odstupa`; „Ivić, I. (2015.): …” i dalje ❌. Gdje:
+`provjeri_literaturu.py`. Ograda: K184.

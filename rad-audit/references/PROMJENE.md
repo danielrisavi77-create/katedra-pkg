@@ -1,3 +1,12 @@
+# v2.4.4 — tri lažna nalaza s uređenog seminara (VMMK Knin, 19. 12. 2026.; kvarovi 29–31)
+
+Audit je na radu kojem je svaki citat imao jedinicu u popisu javio 12 „citata bez reference”, ⚠ za polja i „uputnicu u prazno”. Sve troje je bilo lažno.
+
+* **Kvar 29 — „DZS (2025.a): Naslov”.** Sufiks iza točke, dvotočka iza zagrade, „DZS-u”, „Europskoj komisiji”, „(Panian, prema Babić i sur., 2011)”. 7 → 15 prepoznatih jedinica, 12 → 0 citata bez reference. R50.
+* **Kvar 30 — polja s vrijednošću nisu „živa polja koja bi ostala prazna”.** `prazna_polja()` broji samo polja bez prikazane vrijednosti. R51.
+* **Kvar 31 — `w:fldSimple` u ekstrakciji teksta.** `common.tekst_odlomka` čita SEQ/REF vrijednosti; F2 preskače retke sadržaja s brojem stranice. „nema prikaza s natpisom” → 9 natpisa, 9 uputnica, ✓. R52.
+* **Provjereno.** Suite 195 → 223 (uz R46–R49 iz v2.4.3), sve prolazi; `engine_contract.json` osvježen.
+
 # v2.4.3 — tri lažna nalaza i promašeni placeholderi sa seminarskog rada (kvarovi 25–28)
 
 Rad: Veleučilište „Marko Marulić" u Kninu, APA 7, 16 jedinica literature, 2 slike, 3 tablice. Prva verzija dobila je **kritično 3**: dva su bila lažna (citati), a treći je bio stvaran („[Ime Prezime]"). Pritom su tri druge radne oznake prošle. Druga verzija dobila je lažno „slika se nigdje ne spominje".
