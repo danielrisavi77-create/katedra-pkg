@@ -1,3 +1,22 @@
+# v2.4.4 — tri lažna nalaza s uređenog seminara (VMMK Knin, 19. 12. 2026.; kvarovi 29–31)
+
+Audit je na radu kojem je svaki citat imao jedinicu u popisu javio 12 „citata bez reference”, ⚠ za polja i „uputnicu u prazno”. Sve troje je bilo lažno.
+
+* **Kvar 29 — „DZS (2025.a): Naslov”.** Sufiks iza točke, dvotočka iza zagrade, „DZS-u”, „Europskoj komisiji”, „(Panian, prema Babić i sur., 2011)”. 7 → 15 prepoznatih jedinica, 12 → 0 citata bez reference. R50.
+* **Kvar 30 — polja s vrijednošću nisu „živa polja koja bi ostala prazna”.** `prazna_polja()` broji samo polja bez prikazane vrijednosti. R51.
+* **Kvar 31 — `w:fldSimple` u ekstrakciji teksta.** `common.tekst_odlomka` čita SEQ/REF vrijednosti; F2 preskače retke sadržaja s brojem stranice. „nema prikaza s natpisom” → 9 natpisa, 9 uputnica, ✓. R52.
+* **Provjereno.** Suite 195 → 223 (uz R46–R49 iz v2.4.3), sve prolazi; `engine_contract.json` osvježen.
+
+# v2.4.3 — tri lažna nalaza i promašeni placeholderi sa seminarskog rada (kvarovi 25–28)
+
+Rad: Veleučilište „Marko Marulić" u Kninu, APA 7, 16 jedinica literature, 2 slike, 3 tablice. Prva verzija dobila je **kritično 3**: dva su bila lažna (citati), a treći je bio stvaran („[Ime Prezime]"). Pritom su tri druge radne oznake prošle. Druga verzija dobila je lažno „slika se nigdje ne spominje".
+
+* **Kvar 25 — placeholderi.** `\[PROVJERI\b` nije hvatao „[PROVJERITI: …]", `\[DOPUNI\b` nije hvatao „[STUDENT DOPUNJUJE: …]", a „[Naziv studija]" nije bio u popisu riječi predloška. Na radu: 1 → 4 nalaza, a isti raspon više ne izlazi dvaput. R46 (5 provjera, uključujući da APA i Vancouver oznake ne padaju).
+* **Kvar 26 — uputnice na prikaze.** „(slika 1)" i „na slici 2" malim slovom nisu se brojali, a tablica u prilogu iza literature nije bila cilj uputnice. Malo slovo hvata se uže: samo tablica, slika i grafikon, bez rednog broja i samo za vrstu koja ima natpis. Na radu: exit 1 → 0. Uputnica na nepostojeću tablicu i dalje pada. R47.
+* **Kvar 27 — institucija s punim datumom.** Jedinica „Deseret News. (2024., 12. siječnja)." nije ulazila u popis. R48.
+* **Kvar 28 — skupina s pravnim aktom.** „(Europska komisija, 2026.; Uredba (EU) 2024/1689, čl. 50.)" nestajala je cijela, pa je Europska komisija ispala siroče. Popravak je u `check_citations_authoryear.py`, ne u zajedničkom `CITE_AY_RE`. Na prvoj verziji rada: 2 kritična nalaza → „✓ interno konzistentno". R49.
+* **Provjereno.** `tests/test_all.py` baseline (stari kod, novi testovi) 198/209 → 209/209. `engine_contract.json` osvježen (`0.0.0-undeclared+9a3f3ea7`).
+
 # v2.0.1 — četiri lažna nalaza s jednog urednog završnog rada (kvarovi 21–24)
 
 Rad: Veleučilište Baltazar Zaprešić, APA, 31 referenca. Audit je javio **kritično 1, srednje 15**. Ručna provjera: kritični nalaz i 4 srednja bili su lažni. Crveno je upravo tamo gdje je rad ispravan.

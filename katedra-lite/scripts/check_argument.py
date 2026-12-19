@@ -311,7 +311,9 @@ def je_literatura(naslov):
     return bool(H.NASLOV_LIT.match(naslov)) or norm(naslov).startswith(
         ("popis izvora", "popis literature", "literatura", "bibliografija",
          "popis tablica", "popis slika", "popis grafikona", "prilog", "prilozi",
-         "sazetak", "summary", "abstract", "zivotopis", "sadrzaj"))
+         "sazetak", "summary", "abstract", "zivotopis", "sadrzaj",
+         # kvar 183: izjava o AI alatima / o izvornosti nije poglavlje tijela
+         "izjava"))
 
 
 # ------------------------------------------------------------------ mjerenja

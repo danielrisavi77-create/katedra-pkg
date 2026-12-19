@@ -61,8 +61,17 @@ NEOSOBNI_RIJEC = re.compile(
 NEOSOBNI_VERZAL = re.compile(r"^\s*[A-ZČĆŽŠĐ]{3,}(?:\s+[A-ZČĆŽŠĐ]{2,})*\s*[,(]")
 
 
+# Kvar 184: korporativni autor („Amazon.com, Inc. (2026.a)") ima zarez iza
+# naziva kao osobni autor, pa je „Inc." čitan kao puno ime. Oznaka pravnog
+# oblika iza prvog zareza znači tvrtku, ne osobu.
+NEOSOBNI_TVRTKA = re.compile(
+    r"^\s*[^,(]{1,60},\s*(?:Inc|Ltd|LLC|plc|Corp|GmbH|AG|S\.A|d\.o\.o|d\.d|j\.d\.o\.o)\b\.?",
+    re.IGNORECASE)
+
+
 def je_neosoban(t):
-    return bool(NEOSOBNI_RIJEC.match(t) or NEOSOBNI_VERZAL.match(t))
+    return bool(NEOSOBNI_RIJEC.match(t) or NEOSOBNI_VERZAL.match(t)
+                or NEOSOBNI_TVRTKA.match(t))
 
 
 GODINA = re.compile(r"\(?\b(1[89]\d{2}|20\d{2})\b\.?\)?")
@@ -174,7 +183,10 @@ def provjeri_jedinicu(t, oblik):
         # NE provjerava. 11/75 lažnih ❌ na stvarnom HKS radu.
         pass
     elif oblik["tocka_iza_godine"] is not None:
-        ima_tocku = bool(re.search(r"\b\d{4}\.\)?", m.group(0)))
+        # Kvar 184: „(2026.a)" — točka razdvaja godinu i sufiks (VMMK Knin:
+        # „2015.a / 2015.b"), nije točka iza godine.
+        ima_tocku = (bool(re.search(r"\b\d{4}\.\)?", m.group(0)))
+                     and not re.match(r"\.?[a-z]\)", t[m.end() - 1:]))
         if oblik["tocka_iza_godine"] and not ima_tocku:
             nalazi.append((LOSE, f"godina bez točke ({m.group(0)}), a profil ju traži"))
         elif not oblik["tocka_iza_godine"] and ima_tocku:

@@ -16,11 +16,18 @@ on:
 permissions:
   contents: read
 
+# Novi push na istu granu otkazuje stari run istog workflowa: drugi commit u PR-u
+# ne čeka da se prvi suite izvrti do kraja (Windows ~2 min, Linux ~1 min).
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   package-tests:
     name: Full package test suite
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # izmjereno 1-1,5 min (12 runova); 10 min je strop za zaglavljeni proces
+    timeout-minutes: 10
 
     steps:
       - name: Checkout
@@ -34,7 +41,6 @@ jobs:
 
       - name: Install test dependencies
         run: |
-          python -m pip install --upgrade pip
           python -m pip install             python-docx pillow pytest fastapi httpx             numpy pandas matplotlib jsonschema
 
       - name: Run full Katedra suite
@@ -49,7 +55,7 @@ jobs:
           python katedra/scripts/provjeri_sudar_kvarova.py --baza FETCH_HEAD
 
       - name: Upload suite log
-        if: always()
+        if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: katedra-test-log
@@ -58,13 +64,13 @@ jobs:
 
   # Autor radi na Windowsu, a kvarovi 145, 159 i cp1250 ispis iz bin/testovi.sh
   # vidjeli su se tek na njegovom stroju, nikad u CI-ju. Ovaj job vrti isti suite
-  # na windows-latest (Git Bash). Dok prvi put ne prođe zeleno, NE blokira PR
-  # (continue-on-error); čim prođe, makni continue-on-error i dodaj ga u
-  # obavezne provjere grane main.
+  # na windows-latest (Git Bash). Zelen je u svih 12 zadnjih runova, pa je
+  # ravnopravan Linux jobu (continue-on-error je već maknut).
   package-tests-windows:
     name: Full package test suite (Windows)
     runs-on: windows-latest
-    timeout-minutes: 40
+    # izmjereno 2-2,5 min (12 runova)
+    timeout-minutes: 15
     defaults:
       run:
         shell: bash
@@ -88,14 +94,13 @@ jobs:
 
       - name: Install test dependencies
         run: |
-          python -m pip install --upgrade pip
           python -m pip install python-docx pillow pytest fastapi httpx numpy pandas matplotlib jsonschema
 
       - name: Run full Katedra suite
         run: bash bin/testovi.sh
 
       - name: Upload suite log
-        if: always()
+        if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: katedra-test-log-windows
@@ -104,6 +109,12 @@ jobs:
 
   claude-trigger-eval:
     name: Live Claude trigger eval (auth-gated)
+    # Samo ručno pokretanje (Actions → Katedra Verification → Run workflow).
+    # Eval poziva pravi Claude 72 puta (24 upita × 3) i troši kvotu računa na
+    # svakom PR-u, a mjeri samo okidanje opisa kartica, ne ispravnost koda —
+    # to mjeri „Full package test suite". Na PR-u #75 pao je s
+    # „OAuth token revoked" (0/24 izmjereno), crveno bez ikakve veze s kodom.
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 45
 

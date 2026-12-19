@@ -602,3 +602,123 @@ Popravak: redak koji imenuje vrstu ustanove (sveučilište, veleučilište, viso
 akademija, „s pravom javnosti") otvara prozor od dva retka koji pripada imenu ustanove;
 retci sa studijem, fakultetom ili gradom preskaču se pojedinačno. Poslije: `naslovnica  IVA
 IVIĆ`, 0 grešaka. Testovi: skupina R45.
+
+## 25. Granica riječi usred infinitiva propuštala je „[PROVJERITI: …]” i „[STUDENT DOPUNJUJE: …]”
+
+Isti rad kao katedra-lite 180. Faza A2 uhvatila je samo „[Ime Prezime]", a tri oznake su
+prošle:
+
+```
+(r"\[PROVJERI\b[^\]]*\]", …)   "[PROVJERITI: nakladnik …]"  → \b pada između I i T: nema pogotka
+(r"\[DOPUNI\b[^\]]*\]", …)     "[STUDENT DOPUNJUJE: …]"     → oznaka ne počinje s DOPUN
+popis riječi predloška bez „naziv|studij|student"          → „[Naziv studija]" prolazi
+```
+
+Popravak: `\[PROVJER\w*` i `\[DOPUN\w*`, novi uzorak „radna napomena autoru" (VELIKA OZNAKA +
+dvotočka, bez IGNORECASE, da „[Online: pristupljeno …]" ne uđe), riječi naziv, studij,
+student, studentica i jmbag u popisu polja predloška, te jedan nalaz po rasponu (prije je
+„[PROVJERITI: …]" mogao izaći dvaput). Poslije na istom radu: 4 nalaza umjesto 1. Testovi: R46.
+
+## 26. Uputnica malim slovom i uputnica na prilog iza literature davale su lažne nalaze o prikazima
+
+Rad je slike uvodio pravopisno ispravno, malim slovom („(slika 1)", „na slici 2"), a prilog s
+tablicom 3 stajao je iza popisa literature:
+
+```
+⚠ PRIKAZ KOJI SE NIGDJE NE SPOMINJE (1):
+   • Slika 1, 2 — nijedna rečenica ga ne uvodi
+⚠ UPUTNICA U PRAZNO (1):   (kad je tekst uputio na tablicu 3 u prilogu)
+   • tekst upućuje na Tablica 3, a postoje samo 1–2
+```
+
+`UPUTNICA` traži veliko početno slovo, a natpisi se skupljaju samo do naslova literature.
+
+Popravak: `UPUTNICA_MALA` hvata tablicu, sliku i grafikon malim slovom, uže od velikog oblika:
+ne „prikaz" ni „shemu" (obične imenice), ne redni broj („slika 19. stoljeća") i samo za vrstu
+prikaza koja u radu ima natpis. Natpisi iza literature (prilozi) služe kao CILJ uputnice, ali
+ne ulaze u „nespomenute". Poslije: „✓ svaka uputnica pogađa postojeći prikaz", exit 0;
+uputnica malim slovom na nepostojeću tablicu i dalje pada. Testovi: R47.
+
+## 27. Institucionalni autor s punim APA datumom „(2024., 12. siječnja)” nije ulazio u popis literature
+
+```
+Deseret News. (2024., 12. siječnja). Taylor Swift deepfake AI. https://…
+⚠ CITAT BEZ REFERENCE: [('deseret', '2024')]
+```
+
+`BIBLIO_INST_RE` je dopuštao samo godinu u zagradi. Osobni autor s istim datumom
+(„Nekić, I. (2024., 9. kolovoza)") prolazio je preko `BIBLIO_LINE_RE`, pa je kvar pogađao
+samo novine, portale i institucije, točno one izvore koji u APA zapisu nose dan i mjesec.
+
+Popravak: iza godine smije doći zarez i kratak datum (do 30 znakova, bez zagrade). Poslije:
+ključ (deseret, 2024) je u popisu, nalaz nestaje. Testovi: R48.
+
+## 28. Citatna skupina s pravnim aktom „Uredba (EU) …” nestajala je cijela, pa je citirani autor ispao siroče
+
+```
+(Europska komisija, 2026.; Uredba (EU) 2024/1689, čl. 50.)
+⚠ SIROČAD (u popisu, ne citirano): [('europska', '2026')]
+```
+
+`CITE_AY_RE` ne dopušta zagradu unutar skupine, pa „(EU)" ruši pogodak za cijelu skupinu; a
+i bez nje, segment „Uredba … čl. 50." nije „Autor, godina", pa bi pao uzorak za sve segmente.
+
+Popravak u `check_citations_authoryear.py` (ne u `common.CITE_AY_RE`, koji dijele drugi
+alati): kratica od samih velikih slova u zagradi skida se prije traženja („(EU)" → „EU"), a
+`_citati_mjesovite_skupine` gleda svaki „;"-segment zasebno i preskače segment bez godine iza
+zareza. Pravni akt time ne postaje izmišljen ključ (uredba, 2024). Poslije na prvoj verziji
+rada: 11 definirano, 11 citirano, „✓ interno konzistentno", exit 0. Testovi: R49.
+
+## 29. Hrvatski veleučilišni oblik „DZS (2025.a): Naslov” nije prepoznat, pa je pola popisa bilo bez reference
+
+Upute VMMK Knin traže „Prezime, I. (GODINA): Naslov” i sufiks iza točke („2015.a”).
+`BIBLIO_INST_RE` je iza zagrade dopuštao samo točku, razmak ili zarez, a godinu samo kao
+`2015a`; uz to „DZS-u (2025.a)” i „Europskoj komisiji (2026)” nisu svođeni na osnovu, a
+„(Panian, prema Babić i sur., 2011)” davao je ključ prvog autora:
+
+```
+(11 redaka u popisu literature sadrži godinu ali nije prepoznato …)
+Definirano u popisu literature (prezime+godina): 7
+⚠ CITAT BEZ REFERENCE: [('amazon.com','2026a'), ('dzs','2025a'), … ('panian','2011')]   (12)
+```
+
+Popravak: godina `\d{4}(\.?[a-z])?` uz normalizaciju ključa bez točke; dvotočka iza zagrade;
+`_osnova` skida padež iza spojnice samo kad je rep kratak padežni nastavak („DZS-u”, ne
+„Lopez-Zafra”) i svodi pridjevsko „-oj” na „-a”; „X, prema Y, godina” daje ključ Y (kao R42).
+Poslije: 15 definiranih, `CITAT BEZ REFERENCE: nema`, siročadi nema. Testovi: skupina R50.
+
+## 30. Polja s izračunatom vrijednošću prijavljivana su kao „živa polja koja bi ostala prazna”
+
+`check_fields.py` je nalaz davao čim se u XML-u pojavi niz „SEQ”, „REF” ili „PAGEREF”, a
+`updateFields` nije postavljen. Rad čija su sva polja nosila vrijednost (SEQ „1”, REF „2”,
+PAGEREF „13”, sadržaj izračunat iz rendera) dobio je:
+
+```
+updateFields u settings.xml: NE   ⚠ dokument ima živa polja koja bi ostala prazna
+REZULTAT: ⚠ ima nalaza
+```
+
+Postavljanje `updateFields` tu bi bilo štetno: Word bi pri otvaranju nudio osvježavanje
+koje ništa ne mijenja, a korisnika uči da klikne „Da” na svaki dokument.
+
+Popravak: `prazna_polja(x)` broji samo polja bez prikazane vrijednosti (fldSimple bez
+`<w:t>`, složeno polje bez `separate` ili bez teksta iza njega). Poslije: `✓ polja/zaštita
+uredni`; polje bez vrijednosti i dalje daje ⚠. Testovi: skupina R51.
+
+## 31. Natpisi i uputnice kao Word polja nisu se vidjeli, a redak popisa „…slika<TAB>19” bio je uputnica u prazno
+
+`load_docx_text` je uzimao `p.text` iz python-docx-a, koji ne čita `w:fldSimple`. Rad s
+SEQ natpisima i REF uputnicama (9 prikaza, 10 uputnica, sve s izračunatom vrijednošću)
+dao je natpis „Tablica . Naslov” i uputnicu „u tablici .”, pa F2 nije našao nijedan prikaz.
+Jedino što je ostalo bio je redak sadržaja s brojem stranice iza tabulatora:
+
+```
+  nema prikaza s natpisom
+⚠ UPUTNICA U PRAZNO (1):
+   • tekst upućuje na Slika 19, a postoje samo 1–2
+```
+
+Popravak: `tekst_odlomka(p)` čita svaki `w:t` u redoslijedu (uz `w:tab`/`w:br` kao
+python-docx), bez tekstnih okvira i obrisanog teksta; F2 preskače redak koji završava
+tabulatorom i brojem (sadržaj, popis prikaza). Poslije: „Grafikon 3 · Slika 2 · Tablica 4,
+✓ svaka uputnica pogađa postojeći prikaz”. Testovi: skupina R52.

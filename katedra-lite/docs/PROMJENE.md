@@ -1,11 +1,29 @@
-# v2.4.3 — učenje sa seminarskog rada (Libertas, 10. 11. 2026.)
+# v2.4.5 — učenje sa seminarskog rada (Libertas, 10. 11. 2026.; spojeno nakon v2.4.4)
 
-Rad je sastavljen iz PDF-a („Microsoft Print to PDF", tekstni sloj bez č/ć/đ) u Word sa živim sadržajem po profilu `libertas.json`. Tri nalaza, sva izmjerena na tom radu; ograde u `bin/testovi.sh`.
+Rad je sastavljen iz PDF-a („Microsoft Print to PDF", tekstni sloj bez č/ć/đ) u Word sa živim sadržajem po profilu `libertas.json`. Tri nalaza izmjerena na tom radu i četvrti iz live trigger evala na PR-u #73; ograde u `bin/testovi.sh`.
 
-* **Kvar 180 (katedra-lite) — neadmitiran profil javljao se kao „nema profila".** `profile_resolver.py --fakultet libertas` sada imenuje `libertas.json`, njegov status i točnu naredbu `--profil-datoteka`; politika admisije nije dirana. Ograda `test_profil_ruta.py`, baseline izlaz 1 → 0 (5/5).
+* **Kvar 185 (katedra-lite) — neadmitiran profil javljao se kao „nema profila".** `profile_resolver.py --fakultet libertas` sada imenuje `libertas.json`, njegov status i točnu naredbu `--profil-datoteka`; politika admisije nije dirana. Ograda `test_profil_ruta.py`, baseline izlaz 1 → 0 (5/5).
 * **rad-docx kvar 28 — numerirani „9. POPIS TABLICA" brojao se kao tijelo.** Lažna blokirajuća greška `[1, 2, 1, 2]` na urednom radu. Na stvarnom radu `❌ GREŠKE (1)` → `✅ nijedna greška`; negativna kontrola (popis kraći od tijela) i dalje pada.
 * **rad-docx kvar 29 — prored iz stila.** Provjera je čitala samo izravni format odlomka: 1,5 u stilu Normal javljen je kao „nije zadan", a 1,0 u stilu prolazio je tiho. Sada lanac odlomak → stil → bazni stil → docDefaults. Ograda `test_provjeri_predaju_popis.py`, baseline 2/6 → 6/6; recenzija PR-a #73 dodala je tri testa (statični sadržaj, lanac baznih stilova), 9/9.
-* **Kvar 181 (katedra-lite) — okidanje za skraćivanje opsega.** Upit „79 stranica, a smije 50" okidao je 0/3 u live evalu (na `main` 0,33). Opis kartice sada imenuje skraćivanje rada na dopušteni broj stranica; ograda je novo sidro u R71.
+* **Kvar 186 (katedra-lite) — okidanje za skraćivanje opsega.** Upit „79 stranica, a smije 50" okidao je 0/3 u live evalu (na `main` 0,33). Opis kartice sada imenuje skraćivanje rada na dopušteni broj stranica; ograda je novo sidro u R71.
+
+# v2.4.4 — profil VMMK Knin i učenje sa seminarskog rada (Knin, 19. 12. 2026.)
+
+Sesija: seminarski „Utjecaj internetske trgovine na domaća poduzeća” (Poslovna ekonomija, VMMK Knin), vođen ručno po rad-orchestrator 1a. Nadovezuje se na v2.4.3 (Knin, 8. 12.). Prvi prolaz gatea s novim profilom dao je 6 nalaza; 4 su bila lažna i popravljena su, jedan stvaran kratki odlomak je dopunjen. Ograda: `scripts/tests/test_ucenje_2026_12_19.py` u `bin/testovi.sh`, **baseline 10/15 → 15/15**.
+
+* **Profil `references/fakulteti/veleknin.json`** (status `potvrdeno`, izvan registryja kao `hks-fzs` i `libertas`): TNR 12 / 1,5 / 2,5 cm, obostrano, numeracija od Uvoda dolje desno, Harvard u obliku „Prezime, I. (2009): Naslov.” bez točke iza godine, sufiks „2015.a”, tablica s naslovom iznad, slika i grafikon ispod, „Izvor:” ispod, seminarski ≥ 15 str. i ≥ 15 izvora, predložak naslovnice s Moodlea. Provenance po pravilu; proturječje 16 pt (upute) / 14 pt (slajd) zapisano. Uporaba: `--fakultet-izvan-registryja veleknin` + `gate.py --profil …/veleknin.json`. Bez profila je `dijelovi` pucao (💥), a s profilom se os dijelova sije.
+* **Kvar 181 — sufiks „2025.a” kao točka iza godine** (`citation_dialects.py`): 44/51 ❌ → 44/44 ✅.
+* **Kvar 182 — stavke popisa kao odlomci** (`check_paragraphs.py` sada `bez_nabrajanja=True`): 4 → 1 (stvaran, dopunjen).
+* **Kvar 183 — „Izjava o korištenju AI alata” kao poglavlje bez citata** (`check_argument.py`).
+* **Kvar 184 — korporativni autor i sufiks u popisu literature** (`provjeri_literaturu.py`): 2 ❌ koji blokiraju predaju → 0; „(2015.)” i dalje pada.
+* **`references/pisanje.md` §5.1** — tablica ne-radi/radi/zašto: devet stvari koje je naručitelj morao ispravljati (odlomci od 1-3 rečenice, podebljanje u tijelu, natpisi lijevo, crta iznad fusnota, boje tablica, izgled grafikona, popis literature, odvojeni popisi prikaza, unakrsne reference).
+* **rad-orchestrator §1b** — profil izvan registryja ide prije rada; dohvat .doc uputa; `dosljednost` bez `claims.jsonl`; docx-js mimo rad-docx (zalutali `footnoteRef` u separatoru, statični sadržaj iz rendera, polja s vrijednošću).
+
+# v2.4.3 — učenje sa seminarskog rada (Veleučilište u Kninu, APA 7, 8. 12. 2026.)
+
+Rad je proveden kroz katedra-lite i rad-audit: plan, pisanje, audit, druga verzija. Audit je dao tri lažna nalaza i promašio tri placeholdera; ručna provjera ih je našla. Ograda: `scripts/tests/test_ucenje_2026_12_08.py`, u `bin/testovi.sh`, **baseline 2/7 → 7/7**.
+
+* **Kvar 180 — placeholderi predloška i radne napomene.** `check_placeholders.py` je na radu s „[Ime Prezime]", „[Naziv studija]", „[STUDENT DOPUNJUJE: …]" i „[PROVJERITI: …]" javio „✅ nijedan placeholder" (exit 0). Dodana dva uska uzorka: riječ iz predloška u zagradi i VELIKA OZNAKA s dvotočkom. Poslije: 4 nalaza, exit 1. Sedam legitimnih oznaka vrste izvora (APA „[Doctoral dissertation]", „[Data set]", Vancouver „[Internet]", „[sic]", „[nastavni priručnik]") i dalje 0 nalaza. Isti nalaz u rad-audit je kvar 25.
 
 # v2.4.0 — štednja tokena: jezgra pisanja, jeftiniji audit u orkestratoru, kraći opisi (22. 9. 2026.)
 

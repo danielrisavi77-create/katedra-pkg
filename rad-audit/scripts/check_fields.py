@@ -18,6 +18,35 @@ from collections import Counter
 from common import read_document_xml, read_part
 
 
+_VRSTE_POLJA = ("TOC", "SEQ", "PAGEREF", "REF", "NUMPAGES")
+
+
+def prazna_polja(x):
+    """Broj živih polja (TOC/SEQ/PAGEREF/REF/NUMPAGES) koja nemaju prikazanu
+    vrijednost, pa bi bez osvježavanja ostala prazna.
+
+    fldSimple: prazan je ako nema nijedan <w:t> s tekstom.
+    Složeno polje (fldChar begin … separate … end): prazno je ako nema
+    `separate` ili između `separate` i `end` nema teksta."""
+    import re as _re
+    n = 0
+    for m in _re.finditer(r'<w:fldSimple\b([^>]*?)(/>|>(.*?)</w:fldSimple>)', x, _re.S):
+        instr = _re.search(r'w:instr="([^"]*)"', m.group(1))
+        if not instr or not any(v in instr.group(1) for v in _VRSTE_POLJA):
+            continue
+        if not _re.search(r"<w:t(?:\s[^>]*)?>[^<]+</w:t>", m.group(3) or ""):
+            n += 1
+    for m in _re.finditer(r'<w:fldChar w:fldCharType="begin"\s*/>(.*?)<w:fldChar w:fldCharType="end"\s*/>', x, _re.S):
+        tijelo = m.group(1)
+        instr = "".join(_re.findall(r"<w:instrText[^>]*>([^<]*)</w:instrText>", tijelo))
+        if not any(v in instr for v in _VRSTE_POLJA):
+            continue
+        dio = tijelo.split('w:fldCharType="separate"', 1)
+        if len(dio) < 2 or not _re.search(r"<w:t(?:\s[^>]*)?>[^<]+</w:t>", dio[1]):
+            n += 1
+    return n
+
+
 def main(path):
     x = read_document_xml(path)
     settings = read_part(path, "word/settings.xml")
@@ -55,8 +84,12 @@ def main(path):
     # polja, a ne traži njihovo osvježavanje. Rad je tako prošao dva kruga audita
     # s praznim sadržajem i praznim popisima slika i tablica.
     ima_update = "w:updateFields" in settings
-    polja_koja_treba_osvjeziti = sum(
-        1 for t in ("TOC", "SEQ", "PAGEREF", "REF", "NUMPAGES") if t in x)
+    # Kvar 30: prije se brojalo samo SPOMINJE li se TOC/SEQ/REF u XML-u, pa je
+    # dokument čija polja nose izračunatu vrijednost (SEQ „1", REF „2", PAGEREF
+    # „13", generator koji sadržaj računa iz rendera) dobivao ⚠ „živa polja koja
+    # bi ostala prazna" — iako se u Wordu ništa ne bi ispraznilo. Nalaz vrijedi
+    # samo za polje BEZ prikazane vrijednosti.
+    polja_koja_treba_osvjeziti = prazna_polja(x)
     polja_bez_osvjezavanja = bool(polja_koja_treba_osvjeziti) and not ima_update
     print(f"updateFields u settings.xml: "
           f"{'DA (Word osvježi pri otvaranju)' if ima_update else 'NE'}"

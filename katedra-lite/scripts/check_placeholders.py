@@ -52,6 +52,24 @@ _GENERICKI_RE = re.compile(
 )
 _TODO_RE = re.compile(r"\b(?:TODO|FIXME|XXX|HACK|TBD)\b")
 
+# Kvar 180 (seminarski rad, Veleučilište u Kninu, 8. 12. 2026.): rad je nosio
+# „[Ime Prezime]", „[Naziv studija]", „[STUDENT DOPUNJUJE: koje je dijelove …]" i
+# „[PROVJERITI: nakladnik i mjesto …]", a alat je javio „✅ nijedan placeholder".
+# _GENERICKI_RE traži SAMO velika slova i najviše 40 znakova, a stvarni
+# placeholderi su (a) polja predloška pisana kao naslov („Ime Prezime") i
+# (b) radna napomena: VELIKA oznaka, dvotočka, pa slobodan tekst malim slovima.
+# Oba se traže uže od „svake zagrade s velikim slovom", jer APA opisi vrste
+# izvora („[Doctoral dissertation]", „[Data set]") i Vancouver „[Internet]"
+# legitimno počinju velikim slovom — v. rad-audit kvar 25, isti nalaz.
+_NAPOMENA_RE = re.compile(
+    r"\[[A-ZČĆŽŠĐ]{3,}(?:\s+[A-ZČĆŽŠĐ.]{2,})*\s*:[^\]\n]{0,400}\]"
+)
+_POLJE_PREDLOSKA_RE = re.compile(
+    r"\[[^\]\n]{0,30}\b(?i:ime|prezime|naslov rada|naziv|studij|student|studentica|"
+    r"datum|mentor|mentorica|komentor|ustanova|kolegij|broj indeksa|jmbag|"
+    r"upi[šs]i|upisati|unesi|unijeti|dopuni|dopuniti|ovdje)\b[^\]\n]{0,40}\]"
+)
+
 NASLOV_STIL_RE = re.compile(r"^(Heading|Naslov)\s*\d*", re.IGNORECASE)
 
 
@@ -175,6 +193,12 @@ def pronadji(blokovi, dodatni: list[str], samo_kanonski: bool) -> list[dict]:
                     pogodci.append((m.group(0), m.start()))
             for m in _TODO_RE.finditer(tekst):
                 pogodci.append((m.group(0), m.start()))
+            vec = {i for _, i in pogodci}
+            for rx in (_NAPOMENA_RE, _POLJE_PREDLOSKA_RE):
+                for m in rx.finditer(tekst):
+                    if m.start() not in vec and m.group(0) not in tokeni:
+                        pogodci.append((m.group(0), m.start()))
+                        vec.add(m.start())
         for tok, i in sorted(pogodci, key=lambda x: x[1]):
             lijevo = max(0, i - 45)
             nalazi.append({

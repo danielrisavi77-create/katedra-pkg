@@ -700,7 +700,7 @@ def resolve_route(query: str, *, faculty_dir: str | Path) -> dict[str, str]:
     matches = [r for r in registry.get("rute", []) if _norm(r.get("alias")) == wanted]
     if not matches:
         available = ", ".join(f["slug"] for f in registry.get("fakulteti", []))
-        # Kvar 180: profil postoji na disku, ali nije admitiran u registry. Poruka
+        # Kvar 185: profil postoji na disku, ali nije admitiran u registry. Poruka
         # „nema profila" tada laže i ne kaže izlaz, pa se put do --profil-datoteka
         # tražio čitanjem koda (Libertas, seminarski, 10. 11. 2026.).
         for path in _faculty_profile_paths(Path(faculty_dir)):
