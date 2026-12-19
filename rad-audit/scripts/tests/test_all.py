@@ -859,6 +859,62 @@ def test_r50_r51_knin():
     r = _UP.analiziraj(f)
     check("R52: redak popisa „… slika<TAB>19” nije uputnica u prazno", not r["u_prazno"], r["u_prazno"])
 
+def test_r53_r55_keepass():
+    """R53–R55 — EFZG seminar o KeePassu (19. 12. 2026.): sufiks iza godine
+    s točkom „2026a.", percent-kodiranje u URL-u i metapodaci prezentacije."""
+    import io as _io, contextlib as _cx, zipfile as _zf
+    from unittest import mock as _mock
+    import common as C
+    import check_typography as T
+    import provjeri_metapodatke as M
+    check("R53: „(Reichl, 2026a.)” je citat",
+          C.CITE_AY_RE.findall("(Reichl, 2026a.)") == ["Reichl, 2026a."],
+          C.CITE_AY_RE.findall("(Reichl, 2026a.)"))
+    check("R53: skupina „2026a.; 2026b.” je jedan citat s dva segmenta",
+          len(C.CITE_AY_RE.findall("(Reichl, 2026a.; Reichl, 2026b.)")) == 1)
+    check("R53: segment „Reichl, 2026a.” daje ključ reichl/2026a",
+          C.parse_ay_segment("Reichl, 2026a.") == ("reichl", "2026a"),
+          C.parse_ay_segment("Reichl, 2026a."))
+    check("R53: „(Verizon, 2025.)” i lokator i dalje rade",
+          C.CITE_AY_RE.findall("(Gasti i Rasmussen, 2012., str. 4)") != [])
+
+    def _tip(tekst):
+        buf = _io.StringIO()
+        with _mock.patch.object(T, "load_docx_text",
+                                lambda p, include_tables=True: (tekst, [], None)):
+            with _cx.redirect_stdout(buf):
+                T.main("(test)")
+        return buf.getvalue()
+    url = ("U 22 % povreda. Vidi https://joinup.ec.europa.eu/files/DLV%20WP6%20-01-%20K.pdf "
+           "i 77 % ispitanika.")
+    check("R54: %20 u URL-u NIJE postotak bez razmaka",
+          "postotak nedosljedno" not in _tip(url), _tip(url)[-200:])
+    check("R54: stvarno miješanje 45% i 45 % i dalje je nalaz",
+          "postotak nedosljedno" in _tip("Udio je 45% u jednoj i 45 % u drugoj."))
+
+    d = tempfile.mkdtemp()
+    put = os.path.join(d, "p.pptx")
+    with _zf.ZipFile(put, "w") as z:
+        z.writestr("docProps/core.xml",
+                   '<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" '
+                   'xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:subject>PptxGenJS Presentation</dc:subject>'
+                   '</cp:coreProperties>')
+        z.writestr("docProps/app.xml",
+                   '<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties">'
+                   '<Company>PptxGenJS</Company></Properties>')
+        z.writestr("ppt/slides/slide1.xml",
+                   '<p:sld><p:cNvPr id="2" name="Image 0" descr="/home/korisnik/rad/slike/a.png"/></p:sld>')
+    try:
+        m = M.procitaj(put)
+        poruke = " | ".join(t for _, t in M.nalazi(m))
+    except Exception as e:  # stari kod: KeyError 'word/document.xml'
+        poruke = f"PAD: {e!r}"
+    check("R55: .pptx se čita (ne pada na word/document.xml)", not poruke.startswith("PAD"), poruke)
+    check("R55: put datoteke u descr slike je nalaz", "/home/korisnik" in poruke, poruke)
+    check("R55: dc:subject generatora je nalaz", "dc:subject" in poruke, poruke)
+    shutil.rmtree(d, ignore_errors=True)
+
+
 def main():
     tmp = tempfile.mkdtemp(prefix="rad_audit_fixtures_")
     fx = os.path.join(tmp, "fixtures")
@@ -1168,6 +1224,7 @@ def main():
     test_r42_r45_lana()
     test_r46_r49_knin()
     test_r50_r51_knin()
+    test_r53_r55_keepass()
 
     # --- report ---
     passed = sum(1 for _, ok, _ in RESULTS if ok)

@@ -722,3 +722,63 @@ Popravak: `tekst_odlomka(p)` čita svaki `w:t` u redoslijedu (uz `w:tab`/`w:br` 
 python-docx), bez tekstnih okvira i obrisanog teksta; F2 preskače redak koji završava
 tabulatorom i brojem (sadržaj, popis prikaza). Poslije: „Grafikon 3 · Slika 2 · Tablica 4,
 ✓ svaka uputnica pogađa postojeći prikaz”. Testovi: skupina R52.
+
+## 32. Sufiks iza godine s točkom „(Reichl, 2026a.)” nije bio citat, pa je deset jedinica bilo siročad
+
+**Simptom.** Na EFZG seminaru o KeePassu (19. 12. 2026.; 37 jedinica, deset jedinica istog
+autora iz 2026. sa sufiksima a–j) svaki je citat imao jedinicu u popisu, a audit je javio:
+
+```
+Citirano u tekstu (uklj. fusnote/endnote): 27
+  ⚠ SIROČAD (u popisu, ne citirano): [('reichl', '2026a'), … ('reichl', '2026j')]
+```
+
+**Uzrok.** `CITE_AY_RE` i `parse_ay_segment` u `common.py` dopuštali su `2026.a` i `2026a`,
+ali ne i hrvatski APA oblik `2026a.` (točka iza slova). Zagrada je padala cijela.
+
+**Popravak.** Iza neobaveznog slova dopuštena je još jedna neobavezna točka
+(`\d{4}\.?[a-z]?\.?`) na sva četiri mjesta. Poslije: „Citirano 37, SIROČAD: nema,
+✓ interno konzistentno”.
+
+**Gdje.** `scripts/common.py` (`CITE_AY_RE`, narativni citat, `parse_ay_segment`). Testovi: skupina R53.
+
+## 33. Percent-kodiranje u URL-u brojalo se kao postotak bez razmaka
+
+**Simptom.** Isti rad dosljedno piše „22 %” i „77 %”, a dobio je:
+
+```
+⚠ postotak nedosljedno: 1× (45%) i 2× (45 %) — odaberi jedan oblik
+```
+
+Jedini „45%” bio je dio URL-a u literaturi: `…/DLV%20WP6%20-01-%20K…` („6%”).
+
+**Uzrok.** `check_typography.py` broji `\d%` na cijelom tekstu, uključujući adrese.
+
+**Popravak.** Prije brojanja postotaka uklanjaju se `https?://…` i `www.…` nizovi. Poslije:
+„✓ tipografija čista”; stvarno miješanje „45%” i „45 %” i dalje je nalaz.
+
+**Gdje.** `scripts/check_typography.py`. Testovi: skupina R54.
+
+## 34. Metapodaci prezentacije: skripta je na .pptx-u padala, a putovi u opisima slika nisu se vidjeli
+
+**Simptom.** Korisnik je tražio da nijedna isporučena datoteka ne odaje tko ju je radio.
+`provjeri_metapodatke.py KeePass_prezentacija.pptx`:
+
+```
+KeyError: "There is no item named 'word/document.xml' in the archive"
+```
+
+Prezentacija je imala `dc:subject` = „PptxGenJS Presentation”, `app.Company` = „PptxGenJS”
+i `descr="/home/<korisnik>/rad/slike/…"` na svakoj snimci. Na .docx-u bi isti put u
+`descr` također prošao, jer se gledale samo `.rels` mete.
+
+**Uzrok.** Tijelo dokumenta čitalo se samo iz `word/document.xml`; `ime_s_naslovnice`
+otvarao je datoteku python-docx-om bez zaštite; putovi su se tražili samo u relacijama;
+`dc:subject` se nije uspoređivao s tragovima alata.
+
+**Popravak.** Tijelo je `word/document.xml` ili `ppt/slides/slideN.xml`; naslovnica .pptx-a
+vraća prazno; `descr`/`name`/`title` s `/home/`, `/Users/`, `/root/` ili `C:\Users\` su
+lokalne putanje; `dc:subject`, `dc:description` i `cp:keywords` s tragom generatora
+(dodan `pptxgen`) su nalaz. Poslije: tri nalaza „ne smiju otići s radom”, exit 1.
+
+**Gdje.** `scripts/provjeri_metapodatke.py`. Testovi: skupina R55.

@@ -1,0 +1,95 @@
+{
+  "id": "efzg-itup-seminarski",
+  "level": "course",
+  "match": {
+    "faculty": "efzg",
+    "work_type": "seminarski",
+    "course": "itup"
+  },
+  "aliases": [
+    "ITUP",
+    "Informacijske tehnologije u uredskom poslovanju"
+  ],
+  "rules": {
+    "format": {
+      "velicina_pt": 12,
+      "prored": 1.5
+    },
+    "struktura": {
+      "opseg": {
+        "seminarski": {
+          "stranice": [
+            30,
+            50
+          ],
+          "rijeci": [
+            7000,
+            12000
+          ],
+          "poglavlja": [
+            17,
+            17
+          ]
+        }
+      },
+      "obavezni_dijelovi": [
+        "1. uvod (1.1 predmet i ciljevi, 1.2 izvori i metodologija, 1.3 struktura)",
+        "2. kratki opis web servisa (2.1 pet rečenica, 2.2 poveznica, 2.3 snimka početne stranice)",
+        "3. tehnološki okvir",
+        "4. kratak razvoj",
+        "5. opis problema (5 do 7 natuknica ili esej)",
+        "6. detaljna razrada (6.1 funkcije sa snimkama, 6.2 tutorial na primjeru, 6.3 tri do pet desktop aplikacija u 2 do 3 rečenice)",
+        "7. kreiranje profila",
+        "8. poslovna primjena (jedna stranica)",
+        "9. konkurencija (pet servisa: poveznica, snimka, rečenica razlike)",
+        "10. pozitivne i negativne strane (tablica, najmanje 10 i 10)",
+        "11. SWOT (najmanje 5 u svakom polju)",
+        "12. troškovi, pokazatelji poslovanja, uspješnost",
+        "13. nadogradnja (13.1 jedna stranica, 13.2 funkcionalnosti)",
+        "14. zaključak (najmanje pola stranice)",
+        "15. literatura, popis slika, popis tablica",
+        "16. životopis",
+        "17. sažetak (1 do 2 stranice)",
+        "prilog: handouti prezentacije, 6 slajdova po stranici"
+      ]
+    },
+    "obrana": {
+      "trajanje_min": 20,
+      "slajdova": 17
+    },
+    "predaja": {
+      "turnitin": false,
+      "administrativni_rep_dana": 0,
+      "koraci": [
+        "rad objaviti kao e-knjigu (FlipHTML5, Issuu ili Canva)",
+        "poveznicu predati kroz Google obrazac nositelja",
+        "kopiju poslati e-poštom nositelju",
+        "izlaganje 15 do 20 minuta"
+      ]
+    }
+  },
+  "provenance": {
+    "default": {
+      "source": "01_IZGLED_SEMINARSKOG_RADA_2026.pdf (prof. dr. sc. Božidar Jaković, 30 slajdova), ustupio student 19. 12. 2026.",
+      "type": "explicit",
+      "confidence": 0.9,
+      "verified_at": "2026-12-19"
+    },
+    "rules": {
+      "/rules/obrana": {
+        "source": "uputa: izlaganje 15 do 20 minuta; slajdovi: naslovni, sadržaj, o autoru, zatim točke 2 do 14",
+        "type": "derived",
+        "confidence": 0.85,
+        "verified_at": "2026-12-19",
+        "derivation": "trajanje = gornja granica raspona 15–20; slajdova = 3 uvodna + 14 točaka (2–14 su 13 točaka, plus zaključak u istoj seriji), minimum, ne cilj"
+      },
+      "/rules/struktura/opseg/seminarski/rijeci": {
+        "source": "izmjereno na seminaru o KeePassu (19. 12. 2026.): 11 771 riječ na 50 stranica s 33 slike i 6 tablica, oko 235 riječi po stranici",
+        "type": "derived",
+        "confidence": 0.6,
+        "verified_at": "2026-12-19",
+        "derivation": "uputa propisuje 30 do 50 stranica, ne riječi; raspon riječi pretvara stranice uz izmjerenu gustoću i zamjenjuje naslijeđenih 3000 do 4000 riječi iz efzg.json, koje bi rad po ovoj uputi uvijek rušile"
+      }
+    }
+  }
+}
