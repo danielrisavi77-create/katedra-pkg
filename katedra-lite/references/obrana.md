@@ -35,11 +35,33 @@ ne ide na slajd.
 
 Za `.pptx` koristi javni **`pptx` skill** — ne improviziraj XML.
 
+### 1a. Seminarska prezentacija po uputi kolegija (EFZG ITUP, 19. 12. 2026.)
+
+Kad kolegij propisuje redoslijed slajdova (npr. naslovni, sadržaj, o autoru, pa točke rada),
+on zamjenjuje gornju tablicu od 12 slajdova. Izgled je tada „student ju je radio”, ne
+dizajnerski. Javni `pptx` skill gura paletu, ikone i kartice; za seminar to se izrijekom
+odbacuje. Svaka stavka je jedna ruka popravaka koju je korisnik tražio:
+
+| Ne radi | Radi | Zašto |
+|---|---|---|
+| naslov lijevo, u boji (plavo), s rednim brojem točke („6.1. Glavni prozor”) | naslov na sredini, crn, Times New Roman, bez broja; i sadržaj bez brojeva | „to je katastrofa”; broj točke je za rad, ne za slajd |
+| natuknice s točkama jedna ispod druge | retci bez znaka natuknice, odvojeni tankom sivom crtom; snimka uz tekst | točke čitaju kao generički predložak |
+| plava zaglavlja tablica, plave velike brojke | tamnosivo zaglavlje, crne brojke; boja samo gdje nosi značenje (pozitivno zeleno, negativno crveno, SWOT) | jedna boja s razlogom, ne paleta |
+| slajd „O autoru” s okvirom za fotografiju | samo polja za upis (ime, studij, godina, e-pošta, zašto ova tema), bez slike; slajd se ne briše jer ga uputa traži | korisnik je slajd prvo htio obrisati; vraćen kad se vidjelo da ga uputa traži |
+| govor u bilješkama slajda | govor kao zasebna datoteka (PDF), prezentacija bez bilješki | korisnik ne želi da se bilješke vide u PowerPointu |
+| crtež ili ikona umjesto snimke | iste snimke kao u radu, s retkom „Izvor:” na dnu | prezentacija i rad moraju se slagati (v. §6) |
+
+**Handouti su izvedenica konačne prezentacije.** Rad koji u prilogu nosi handoute (6 slajdova
+po stranici) mora se ponovno izgraditi nakon **svake** promjene prezentacije: slajdovi → PDF →
+handout stranice → ponovna gradnja rada → provjera da tekst i dalje staje u propisani opseg
+(prilog se ne broji u opseg). U ovoj sesiji prezentacija je mijenjana četiri puta i svaki put
+je prilog morao pratiti.
+
 ---
 
 ## 2. Govorni scenarij
 
-Tempiraj na **~110 riječi u minuti**. Za 12 minuta to je ~1.300 riječi. Napiši ga
+Tempiraj na **~110 riječi u minuti**. Za izlaganje od 15 do 20 minuta to je 1.600 do 2.000 riječi; prvo izmjeri broj riječi, pa tek onda isporuči (prva verzija u sesiji 19. 12. imala je 1.329 riječi, oko 11 minuta, za uputu od 15 do 20). Za 12 minuta to je ~1.300 riječi. Napiši ga
 kao tekst koji se govori, ne kao tekst koji se čita: kratke rečenice, bez podređenih
 konstrukcija u tri razine.
 

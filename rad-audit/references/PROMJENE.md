@@ -1,3 +1,12 @@
+# v2.4.5 — dva lažna nalaza i slijepa točka za metapodatke prezentacije (EFZG ITUP, KeePass, 19. 12. 2026.; kvarovi 32–34)
+
+Rad: EFZG seminarski, hrvatska APA, 37 jedinica literature (deset jedinica istog autora iz 2026. sa sufiksima a–j), 33 slike, 6 tablica, uz prezentaciju i govor.
+
+* **Kvar 32 — „(Reichl, 2026a.)”.** Točka iza slovnog sufiksa rušila je cijelu zagradu. Citirano 27 → 37, siročad 10 → 0. R53.
+* **Kvar 33 — „%20” u URL-u kao postotak.** Lažno „postotak nedosljedno” → „✓ tipografija čista”; stvarno miješanje i dalje pada. R54.
+* **Kvar 34 — metapodaci .pptx-a.** KeyError na `word/document.xml` → tri stvarna nalaza (PptxGenJS u `dc:subject` i `Company`, putovi `/home/…` u `descr` slika). R55.
+* **Provjereno.** Novi testovi nad starim kodom 225/232 (7 R53–R55 pada), nad novim 232/232. `engine_contract.json` osvježen.
+
 # v2.4.4 — tri lažna nalaza s uređenog seminara (VMMK Knin, 19. 12. 2026.; kvarovi 29–31)
 
 Audit je na radu kojem je svaki citat imao jedinicu u popisu javio 12 „citata bez reference”, ⚠ za polja i „uputnicu u prazno”. Sve troje je bilo lažno.

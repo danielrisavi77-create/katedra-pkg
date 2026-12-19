@@ -57,7 +57,7 @@ for k, v in NS.items():
 # Nizovi koji odaju alat ili radnu okolinu, a ne autora.
 TRAGOVI_ALATA = re.compile(
     r"(?i)(generator|python|docx|script|test|template|admin|user\b|pc\b|laptop|"
-    r"desktop|localhost|claude|gpt|openai|anthropic|bot\b)")
+    r"desktop|localhost|claude|gpt|openai|anthropic|bot\b|pptxgen)")
 PLACEHOLDER = {"student", "pc", "user", "korisnik", "autor", "ime prezime",
                "ime i prezime", "n.n.", "unknown", "nepoznato"}
 
@@ -101,7 +101,12 @@ def procitaj(put: str) -> dict:
                         "TotalTime", "Pages", "Words", "Characters"):
                 out["app"][tag] = _t(a.find(f"ep:{tag}", NS))
         out["custom"] = "docProps/custom.xml" in imena
-        doc = z.read("word/document.xml").decode("utf-8", "ignore")
+        # Kvar rad-audit 34: na .pptx-u (prezentacija za obranu) skripta je
+        # padala s KeyError 'word/document.xml', pa se prezentacija predavala
+        # neprovjerena. Tijelo dokumenta je sada ono što paket stvarno ima.
+        tijelo = [d for d in imena if d == "word/document.xml"] or sorted(
+            d for d in imena if re.fullmatch(r"ppt/slides/slide\d+\.xml", d))
+        doc = "".join(z.read(d).decode("utf-8", "ignore") for d in tijelo)
         out["tragovi"] = {
             "autori_izmjena": sorted(set(re.findall(r'w:author="([^"]+)"', doc))),
             "rsid_sesija": len(set(re.findall(r'w:rsid[A-Za-z]*="([0-9A-Fa-f]{8})"', doc))),
@@ -113,6 +118,13 @@ def procitaj(put: str) -> dict:
             if dio.endswith(".rels"):
                 r = z.read(dio).decode("utf-8", "ignore")
                 putanje += re.findall(r'Target="(file:[^"]+|[A-Za-z]:\\[^"]+)"', r)
+        # Opis i ime slike: generatori (pptxgenjs) upisuju puni put datoteke,
+        # npr. descr="/home/<korisnik>/rad/slike/x.png", što odaje radnu okolinu.
+        for dio in imena:
+            if dio.endswith(".xml") and ("/slides/" in dio or dio.startswith("word/")):
+                x = z.read(dio).decode("utf-8", "ignore")
+                putanje += re.findall(r'(?:descr|name|title)="((?:/home/|/Users/|/root/|'
+                                      r'[A-Za-z]:\\Users\\)[^"]+)"', x)
         out["tragovi"]["lokalne_putanje"] = sorted(set(putanje))[:10]
     return out
 
@@ -123,7 +135,10 @@ def ime_s_naslovnice(put: str) -> str:
         from docx import Document
     except ImportError:
         return ""
-    d = Document(put)
+    try:
+        d = Document(put)
+    except ValueError:  # .pptx i sl.: naslovnice u Wordovom smislu nema
+        return ""
     redci = [p.text.strip() for p in d.paragraphs[:40] if p.text.strip()]
     for i, r in enumerate(redci):
         if re.fullmatch(r"(?i)(ime i prezime|student(ica)?|autor(ica)?)\s*:?", r) and i + 1 < len(redci):
@@ -177,6 +192,13 @@ def nalazi(m: dict, deklarirani_autor: str = "") -> list[tuple[str, str]]:
             if not (prez_meta & prez_nasl):
                 n.append(("g", f"dc:creator = „{aut}”, a naslovnica navodi "
                                f"„{deklarirani_autor}” — metapodatak i rad ne govore isto"))
+
+    for polje, opis in [("tema", "dc:subject"), ("opis", "dc:description"),
+                        ("kljucne_rijeci", "cp:keywords")]:
+        v = c.get(polje, "")
+        if v and TRAGOVI_ALATA.search(v):
+            n.append(("g", f"{opis} = „{v}” je zadana vrijednost generatora, "
+                           f"ne podatak o radu"))
 
     if not c.get("naslov"):
         n.append(("u", "dc:title je prazan — repozitoriji ga često preuzimaju kao naslov"))

@@ -1,4 +1,4 @@
-# v2.4.5 — učenje sa seminarskog rada (Libertas, 10. 11. 2026.; spojeno nakon v2.4.4)
+# v2.4.6 — učenje sa seminarskog rada (Libertas, 10. 11. 2026.; spojeno nakon v2.4.5)
 
 Rad je sastavljen iz PDF-a („Microsoft Print to PDF", tekstni sloj bez č/ć/đ) u Word sa živim sadržajem po profilu `libertas.json`. Tri nalaza izmjerena na tom radu i četvrti iz live trigger evala na PR-u #73; ograde u `bin/testovi.sh`.
 
@@ -6,6 +6,14 @@ Rad je sastavljen iz PDF-a („Microsoft Print to PDF", tekstni sloj bez č/ć/�
 * **rad-docx kvar 28 — numerirani „9. POPIS TABLICA" brojao se kao tijelo.** Lažna blokirajuća greška `[1, 2, 1, 2]` na urednom radu. Na stvarnom radu `❌ GREŠKE (1)` → `✅ nijedna greška`; negativna kontrola (popis kraći od tijela) i dalje pada.
 * **rad-docx kvar 29 — prored iz stila.** Provjera je čitala samo izravni format odlomka: 1,5 u stilu Normal javljen je kao „nije zadan", a 1,0 u stilu prolazio je tiho. Sada lanac odlomak → stil → bazni stil → docDefaults. Ograda `test_provjeri_predaju_popis.py`, baseline 2/6 → 6/6; recenzija PR-a #73 dodala je tri testa (statični sadržaj, lanac baznih stilova), 9/9.
 * **Kvar 186 (katedra-lite) — okidanje za skraćivanje opsega.** Upit „79 stranica, a smije 50" okidao je 0/3 u live evalu (na `main` 0,33). Opis kartice sada imenuje skraćivanje rada na dopušteni broj stranica; ograda je novo sidro u R71.
+
+# v2.4.5 — učenje sa seminara EFZG ITUP (KeePass, 19. 12. 2026.)
+
+* **Overlay `efzg-itup-seminarski`** (razina course, `--predmet itup`) iz pisane upute nositelja: 17 točaka redom, 30–50 stranica, TNR 12 / prored 1,5, izlaganje do 20 minuta, predaja kao e-knjiga + Google obrazac + e-pošta. Raspon riječi 7000–12000 izveden iz izmjerene gustoće rada (11 771 riječ na 50 stranica) da zamijeni naslijeđenih 3000–4000 iz `efzg.json`, koje su s uputom proturječne. Registry regeneriran `--bez-admisije` (advisory).
+* **`obrana.md` §1a** — seminarska prezentacija „kao da ju je radio student”: šest stavki koje je korisnik tražio (naslov centriran, crn, TNR, bez broja; bez znakova natuknica; boja samo po značenju; „O autoru” bez slike; govor izvan bilješki; iste snimke kao rad) i pravilo da se handouti grade iznova nakon svake izmjene prezentacije. Scenarij: 15–20 min = 1.600–2.000 riječi, mjeri se prije isporuke.
+* **`pisanje.md` §5.2** — druga pojava stavki iz §5.1 i nove: rodno neutralno prvo lice kad je ime prazno, slika na stranici prve uputnice (mjereno iz PDF-a), tablice fiksne širine = širina teksta, boje tablica po značenju, popisi prikaza na novoj stranici.
+* **`predaja.md`** — metapodaci se čiste u svim isporukama (pptx, pdf), i ponovno nakon što student upiše ime.
+* Motor: rad-audit kvarovi 32–34 (v. `rad-audit/references/PROMJENE.md`).
 
 # v2.4.4 — profil VMMK Knin i učenje sa seminarskog rada (Knin, 19. 12. 2026.)
 

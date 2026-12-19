@@ -283,6 +283,22 @@ kao zadano za seminarske radove dok profil ili mentor ne kažu drukčije.
 | popis prikaza kao jedan miješani popis | zasebno „Popis tablica”, „Popis slika”, „Popis grafikona” | traženo izrijekom |
 | „Tablica 2” upisana rukom | SEQ natpis + REF unakrsna referenca s izračunatom vrijednošću | unakrsne reference traže se izrijekom; polje s vrijednošću nije nalaz (rad-audit 30) |
 
+### 5.2 Što je naručitelj tražio na seminaru (EFZG ITUP, KeePass, 19. 12. 2026.)
+
+Druga pojava stavki iz §5.1 (bez podebljanja u tijelu, bez natuknica, natpis i izvor lijevo,
+zasebni popisi prikaza, SEQ/REF) potvrđuje ih kao zadano za seminare. Nove stavke:
+
+| Ne piši / ne radi | Piši / radi | Zašto |
+|---|---|---|
+| „oslanjao sam se”, „nastojao sam” kad je ime autora prazno | rodno neutralan oblik („oslonac su mi bili”, „cilj je bio”) | ime je izrijekom ostavljeno prazno; glagolski pridjev odaje spol prije nego student upiše ime |
+| slika na drugoj stranici od rečenice koja je spominje | slika odmah iza odlomka s prvom uputnicom; odlomak keep-with-next, pa smanjiti sliku dok ne stane | „slike trebaju biti na istoj stranici kao i tekst”; mjeri se iz PDF-a (stranica natpisa = stranica prve uputnice), ne procjenjuje |
+| tablica šira od teksta | fiksni raspored (`tblLayout fixed`), zbroj stupaca = širina teksta (15,9 cm uz margine 2,5) | „da ne idu preko” |
+| SWOT i tablice bez boja | SWOT: snage svjetlozeleno, prilike tamnozeleno, slabosti svjetlocrveno, prijetnje tamnocrveno; pozitivno/negativno zeleno/crveno; ostale tablice zaglavlje + zebra | boja po značenju, traženo izrijekom |
+| popis slika i popis tablica na istoj stranici kao prethodni dio | svaki na svojoj novoj stranici, brojevi kao REF, stranice kao PAGEREF | traženo izrijekom |
+| slike lijevo | slike na sredini; natpis i „Izvor:” i dalje lijevo | korisnik je promijenio mišljenje: „ljepše izgleda” |
+| odlomak od 1 do 3 rečenice uz svaku sliku | opis funkcije + uputnica u jednom odlomku od barem 4 rečenice, slika iza njega | isto kao §5.1, ovdje 50+ takvih odlomaka u poglavljima 6, 7 i 9 |
+| „pa”, „jer”, „dok” kao jedini veznici | raznovrsni veznici; kohezija mjerena `check_ai_style.py` (ovdje 16,9 na 1000 riječi, 24 različita veznika) | prolaz koji smanji ponavljanje ne smije srušiti koheziju |
+
 ## 6. Isporuka
 
 Na kraju svake veće isporuke — tablica **„RUČNO PROVJERI"**:
