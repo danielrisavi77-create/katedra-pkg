@@ -4627,3 +4627,23 @@ Popravak: `NEOSOBNI_TVRTKA` (Inc, Ltd, LLC, plc, Corp, GmbH, AG, S.A., d.o.o., d
 prvog zareza znači neosobni izvor; točka iza koje slijedi sufiks i zagrada („2015.a)”) nije
 točka iza godine. Poslije: `0 odstupa`; „Ivić, I. (2015.): …” i dalje ❌. Gdje:
 `provjeri_literaturu.py`. Ograda: K184.
+
+## 185. Podebljana oznaka na početku odlomka nije se vidjela, jer stil čita tekst bez oznaka
+
+Seminar SHEIN (VMMK Knin, Marketing i poslovna komunikacija, 19. 12. 2026.): u 4.2
+devet odlomaka počinjalo je pseudonaslovom („**Segmenti kupaca.** …”, „**Ponuda
+vrijednosti.** …”). Naručiteljica je tražila da se bold makne i da prijelazi budu prozni;
+`check_ai_style.py` je na istom poglavlju javio samo koheziju i ritam:
+
+```
+✗ kohezija 10.3/1000 (prag 15.0)
+✗ medijan rečenice 19 riječi (prag 20–24)
+   (o oznakama ništa; `hr_text.ucitaj` skida `**` prije mjerenja)
+```
+
+Popravak: `podebljane_oznake()` čita izvor (markdown redak ili prve runove u .docx-u) i
+traži kratku podebljanu oznaku s točkom ili dvotočkom iza koje slijedi običan tekst; natpisi
+prikaza i „Ključne riječi:” nisu oznake. Jedna oznaka je ⚠, tri i više ✗; `--json` nosi
+popis. Poslije: na verziji v3 istog poglavlja `✗ podebljana oznaka na početku odlomka 9×`,
+na predanoj verziji 0. Gdje: `check_ai_style.py`. Pravilo pisanja: `pisanje.md` §5.3.
+Ograda: K185.

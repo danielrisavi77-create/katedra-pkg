@@ -4,7 +4,7 @@
 > **Ne uređuj ručno.** Nakon izmjene kataloga: `indeks_zamki.py --upisi`.
 > `bin/testovi.sh` pada ako je ovaj indeks zastario.
 
-Unosa: **127** (isti broj javlja `kvar.py --provjeri`) · uz njih 5 nenumeriranih odjeljaka · s ogradom: **112** · ograda ne pripada (deklarirano): **18** · **duguje ogradu: 2**
+Unosa: **128** (isti broj javlja `kvar.py --provjeri`) · uz njih 5 nenumeriranih odjeljaka · s ogradom: **113** · ograda ne pripada (deklarirano): **18** · **duguje ogradu: 2**
 
 Traži bez učitavanja cijelog kataloga:
 
@@ -147,6 +147,7 @@ sed -n '844,880p' katedra-lite/references/zamke.md   # unos po retku
 | 182 | Stavke numeriranog popisa mjerene su kao odlomci ispod praga | `check_paragraphs.py` | ✅ | 4585 |
 | 183 | Izjava o korištenju AI alata brojana je kao poglavlje bez ijednog citata | `check_argument.py` | ✅ | 4601 |
 | 184 | Korporativni autor i sufiks iza točke blokirali su predaju u provjeri popisa literature | `provjeri_literaturu.py` | ✅ | 4615 |
+| 185 | Podebljana oznaka na početku odlomka nije se vidjela, jer stil čita tekst bez oznaka | `check_ai_style.py`, `pisanje.md` | ✅ | 4631 |
 
 ## Unosi bez ograde
 
