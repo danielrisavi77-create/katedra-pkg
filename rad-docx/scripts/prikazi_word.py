@@ -230,7 +230,10 @@ def oznaka_grafikona(doc, kljuc: str):
 
 def _grafikon_dijelovi(spec: dict, paleta: dict) -> dict:
     """Napravi grafikon u python-pptx-u i vrati (chart xml, xlsx, veličinu)."""
-    from pptx import Presentation
+    try:
+        from pptx import Presentation
+    except ImportError:
+        sys.exit("izvorni grafikoni trebaju python-pptx:  pip install python-pptx")
     from pptx.chart.data import CategoryChartData
     from pptx.dml.color import RGBColor as PRGB
     from pptx.enum.chart import XL_CHART_TYPE, XL_LABEL_POSITION, XL_MARKER_STYLE
