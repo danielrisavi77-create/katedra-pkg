@@ -33,7 +33,18 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         izlaz = os.path.join(tmp, "demo.docx")
         PW.demo(izlaz)
-        z = zipfile.ZipFile(izlaz)
+        with zipfile.ZipFile(izlaz) as zz:  # Windows ne briše otvorenu datoteku
+            sadrzaj = {n: zz.read(n) for n in zz.namelist()}
+        with open(izlaz, "rb") as fh:
+            sadrzaj_docx = fh.read()
+
+        class _Z:
+            def namelist(self):
+                return list(sadrzaj)
+
+            def read(self, n):
+                return sadrzaj[n]
+        z = _Z()
         imena = z.namelist()
         doc = z.read("word/document.xml").decode("utf-8")
         check("sheme su tablice, nema slika u word/media", not any(n.startswith("word/media/") for n in imena), imena)
@@ -58,7 +69,8 @@ def main():
         check("ugrađena tablica ne nosi autora alata", not re.search(r"<dc:creator>[^<]+", core), core[:200])
         # K30: prvi broj u svakom bloku Canvasa, redom kojim su ćelije u dokumentu
         from docx import Document
-        t = Document(izlaz).tables[0]
+        from io import BytesIO as _B
+        t = Document(_B(sadrzaj_docx)).tables[0]
         broj_bloka = {}
         for tc in t._tbl.iter("{http://schemas.openxmlformats.org/wordprocessingml/2006/main}tc"):
             tekst = "".join(x.text or "" for x in tc.iter("{http://schemas.openxmlformats.org/wordprocessingml/2006/main}t"))

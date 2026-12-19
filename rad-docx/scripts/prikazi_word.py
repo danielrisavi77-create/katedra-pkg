@@ -345,8 +345,8 @@ def _crtez(rid: str, n: int, w_cm: float, h_cm: float) -> str:
 def ugradi_grafikone(ulaz: str, izlaz: str, specifikacije: dict, paleta: dict | None = None) -> list[str]:
     """Zamijeni svaki odlomak „[[GRAFIKON:k]]” izvornim grafikonom. Vrati popis ugrađenih ključeva."""
     P = {**PALETA, **(paleta or {})}
-    zin = zipfile.ZipFile(ulaz)
-    dijelovi = {n: zin.read(n) for n in zin.namelist()}
+    with zipfile.ZipFile(ulaz) as zin:  # zatvori prije brisanja ulaza (Windows: WinError 32)
+        dijelovi = {n: zin.read(n) for n in zin.namelist()}
     doc = dijelovi["word/document.xml"].decode("utf-8")
     postojeci = [int(x) for x in re.findall(r"word/charts/chart(\d+)\.xml", " ".join(dijelovi))]
     n0 = max(postojeci, default=0)
