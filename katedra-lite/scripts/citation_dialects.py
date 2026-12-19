@@ -451,6 +451,15 @@ def _first_author(authors: str) -> str:
     return kljuc_prvog_autora(authors)
 
 
+def _tocka_iza_godine(dot: str, suffix: str) -> bool | None:
+    """Kvar 181: u obliku „2025.a" točka razdvaja godinu i sufiks (VMMK Knin
+    upute: „2015.a / 2015.b") i ne govori ništa o tome piše li rad točku iza
+    godine. Takav citat se ne broji ni u jednu stranu (None)."""
+    if dot and suffix:
+        return None
+    return bool(dot)
+
+
 def parse_author_year(text: str) -> list[CitationRef]:
     refs: list[tuple[int, CitationRef]] = []
     cleaned = _DVOSTRUKA_TOCKA.sub(r'\1', bez_lokatora(text or ''))
@@ -464,13 +473,13 @@ def parse_author_year(text: str) -> list[CitationRef]:
             first = _first_author(author)
             y = year + suffix
             refs.append((m.start(), CitationRef('author-year', f'{first}:{y}', m.group(0),
-                                                'unknown', y, first, bool(dot))))
+                                                'unknown', y, first, _tocka_iza_godine(dot, suffix))))
     for m in AUTHOR_YEAR_NARRATIVE_DETAIL.finditer(cleaned):
         authors, year, dot, suffix = m.groups()
         first = _first_author(authors)
         y = year + suffix
         refs.append((m.start(), CitationRef('author-year', f'{first}:{y}', m.group(0),
-                                            'unknown', y, first, bool(dot))))
+                                            'unknown', y, first, _tocka_iza_godine(dot, suffix))))
     refs.sort(key=lambda item: item[0])
     return [r for _, r in refs]
 

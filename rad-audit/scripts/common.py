@@ -10,6 +10,38 @@ def die(msg):
     sys.exit(1)
 
 
+_W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+
+
+def tekst_odlomka(p):
+    """Tekst odlomka UKLJUČUJUĆI jednostavna polja (w:fldSimple).
+
+    Kvar 31 (VMMK Knin, 19. 12. 2026.): python-docx `p.text` čita samo izravne
+    w:r i w:hyperlink, pa natpis „Tablica <SEQ 1>. Naslov" postaje „Tablica .
+    Naslov", a uputnica „u tablici <REF 2>" postaje „u tablici ". F2 je zato
+    javljao „nema prikaza s natpisom" na radu s 9 numeriranih prikaza i 10
+    unakrsnih referenci. Ovdje se čita svaki w:t u redoslijedu, uz w:tab → \t i
+    w:br → \n kao u python-docx-u; tekstni okviri (w:txbxContent) i obrisani
+    tekst (w:delText nije w:t) ostaju izvan, kao i prije."""
+    dijelovi = []
+
+    def hodaj(el):
+        for c in el:
+            tag = c.tag
+            if tag == _W + "txbxContent":
+                continue
+            if tag == _W + "t":
+                dijelovi.append(c.text or "")
+            elif tag == _W + "tab" and el.tag == _W + "r":
+                dijelovi.append("\t")
+            elif tag in (_W + "br", _W + "cr") and el.tag == _W + "r":
+                dijelovi.append("\n")
+            else:
+                hodaj(c)
+    hodaj(p._p)
+    return "".join(dijelovi)
+
+
 def load_docx_text(path, include_tables=True):
     """Vrati čist tekst rada (odlomci + opcionalno ćelije tablica) preko python-docx.
     NE koristi regex po XML-u (povlači markup)."""
@@ -18,7 +50,7 @@ def load_docx_text(path, include_tables=True):
     except ImportError:
         die("Treba python-docx:  pip install python-docx --break-system-packages")
     d = Document(path)
-    paras = [p.text for p in d.paragraphs]
+    paras = [tekst_odlomka(p) for p in d.paragraphs]
     cells = []
     if include_tables:
         for t in d.tables:
@@ -444,6 +476,9 @@ def parse_ay_segment(seg):
                  flags=re.IGNORECASE)
     seg = re.sub(r"^(?:usp\.|vidi|vidjeti|prema|cf\.)\s+", "", seg.strip(),
                  flags=re.IGNORECASE)
+    # Kvar 29: posredni citat bez „citirano" — „(Panian, prema Babić i sur., 2011)".
+    # Ključ je SEKUNDARNI izvor (onaj s godinom), kao u R42; prvi autor nije u popisu.
+    seg = re.sub(r"^[^,;()]{1,60}?,\s*prema\s+", "", seg.strip(), flags=re.IGNORECASE)
     m = re.match(r"\s*(.+?),\s*(\d{4})\.?([a-z]?)" + LOKATOR +
                  r"(?:\s*,\s*[^;()]{1,80})?\s*$", seg)
     if not m:

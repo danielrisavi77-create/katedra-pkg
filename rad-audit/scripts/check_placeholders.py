@@ -20,21 +20,32 @@ from common import load_docx_text, load_supplementary_text
 
 UZORCI = [
     (r"\[TREBA IZVOR\]", "tvrdnja bez izvora"),
-    (r"\[PROVJERI\b[^\]]*\]", "nepotvrđen podatak ili stranica"),
-    (r"\[DOPUNITI\]|\[DOPUNI\b[^\]]*\]", "nedovršen tekst"),
+    # Kvar 25: `\bPROVJERI\b` nije hvatao „[PROVJERITI: …]" ni `\bDOPUNI\b`
+    # „[DOPUNJUJE]" — granica riječi pada usred infinitiva i prezenta.
+    (r"\[PROVJER\w*\b[^\]]*\]", "nepotvrđen podatak ili stranica"),
+    (r"\[DOPUN\w*\b[^\]]*\]", "nedovršen tekst"),
     (r"\[TODO\b[^\]]*\]|\bTODO\b", "radna bilješka"),
     (r"\[XX+\]|\bXXX+\b", "rezervirano mjesto za broj"),
     (r"\[\?\?+\]", "otvoreno pitanje"),
     (r"\bLorem ipsum\b", "tekst ispune"),
     (r"\[NAPOMENA[^\]]*\]", "interna napomena"),
     (r"\[\s*\]", "prazna uglata zagrada"),
+    # Kvar 25 (seminarski, Knin, 8. 12. 2026.): radna napomena autoru u obliku
+    # VELIKA OZNAKA + dvotočka + slobodan tekst („[STUDENT DOPUNJUJE: koje je
+    # dijelove …]"). Uzorak NE radi s IGNORECASE (v. nalazi()): oznaka mora
+    # biti pisana velikim slovima, inače bi „[Online: pristupljeno …]" ušlo.
+    (r"(?-i:\[[A-ZČĆŽŠĐ]{3,}(?:\s+[A-ZČĆŽŠĐ.]{2,})*\s*:[^\]\n]{0,400}\])",
+     "radna napomena autoru"),
     # Nađeno na stvarnom pravnom seminaru: naslovnica je i dalje nosila
     # „[Ime i prezime]". Prva izvedba uzorka bila je preširoka („svaka uglata
     # zagrada s riječima") i na Vancouver radu prijavila 12 lažnih nalaza, jer je
     # „[Internet]" standardna oznaka vrste izvora u tom stilu. Zato se traži
     # RIJEČ IZ PREDLOŠKA, ne oblik zagrade.
     (r"\[[^\]]{0,30}\b(?i:ime|prezime|naslov rada|datum|mentor|komentor|ustanova|"
-     r"kolegij|broj indeksa|upi[šs]i|upisati|unesi|unijeti|vaše|tvoje|ovdje)"
+     r"kolegij|broj indeksa|upi[šs]i|upisati|unesi|unijeti|vaše|tvoje|ovdje|"
+     # Kvar 25: „[Naziv studija]" s naslovnice nije prepoznat — riječi
+     # „naziv", „studij", „student" nije bilo u popisu.
+     r"naziv|studij|student|studentica|jmbag)"
      r"[^\]]{0,30}\]", "nepopunjeno polje predloška"),
 ]
 
@@ -54,8 +65,12 @@ def nalazi(path):
     for gdje, tekst in dijelovi.items():
         if not tekst:
             continue
+        vec = set()   # isti raspon ne broji se dvaput (kvar 25: „[PROVJERITI: …]")
         for uzorak, opis in UZORCI:
             for m in re.finditer(uzorak, tekst, re.IGNORECASE):
+                if m.start() in vec:
+                    continue
+                vec.add(m.start())
                 pocetak = max(0, m.start() - 60)
                 out.append({
                     "gdje": gdje,

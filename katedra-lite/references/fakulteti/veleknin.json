@@ -1,0 +1,182 @@
+{
+  "slug": "veleknin",
+  "naziv": "Veleučilište „Marko Marulić” u Kninu",
+  "sveuciliste": "Veleučilište „Marko Marulić” u Kninu (VMMK)",
+  "studij": "stručni studiji (npr. Poslovna ekonomija, Marketing i poslovna komunikacija)",
+  "aliasi": [
+    "veleknin",
+    "vmmk",
+    "veleuciliste knin",
+    "veleučilište u kninu",
+    "marko marulić knin",
+    "veleknin.hr"
+  ],
+  "tipovi_radova": [
+    "seminarski",
+    "zavrsni"
+  ],
+  "status": "potvrdeno",
+  "izvor": {
+    "dokument": "Upute za pisanje završnog i seminarskog rada (Veleučilište „Marko Marulić” u Kninu, siječanj 2024., 18 str.) + Moodle slajdovi „Seminarski rad” s predloškom naslovnice",
+    "url": "https://www.veleknin.hr",
+    "datum_dokumenta": "2024-01",
+    "provjereno": "2026-12-19"
+  },
+  "citiranje": {
+    "stil": "harvard",
+    "u_tekstu": "(Rahman, 2014) · (Konrad i Marošević, 2001) · (Davier i sur., 2012) · sa stranicom: (Babić i sur., 2011, str. 49)",
+    "popis_primjer": "Rupić, V. (2009): Naslov knjige. Nakladnik, Mjesto. · Crnojević, Z. (1992): Naslov članka. Mljekarstvo 42, 159-163. · Web: Autor (godina): Naslov. Dostupno na: URL (Datum pristupa: 19.04.2015).",
+    "tocka_iza_godine": false,
+    "uvlaka_u_popisu": false,
+    "razmak_izmedu_jedinica": true,
+    "napomena": "Upute dopuštaju APA, Vancouver ili Harvard; primjeri u uputama su autor-godina bez točke iza godine i s DVOTOČKOM iza zagrade: „Prezime, I. (GODINA): Naslov.” Više radova istog autora iste godine: 2015.a / 2015.b (u tekstu (DZS, 2015.a)). Institucionalni autor (DZS, Eurostat) piše se kraticom i u tekstu i u popisu. Web izvor obavezno s „Dostupno na:” i „(Datum pristupa: DD.MM.GGGG.)”. Popis abecedno, bez uvlake, s razmakom između jedinica; obostrano poravnanje traži naručitelj (Daniel), upute ga ne propisuju za popis.",
+    "dozvoljeni_tipovi_izvora": [
+      "book",
+      "chapter",
+      "journal_article",
+      "law",
+      "regulation",
+      "eu_act",
+      "official_report",
+      "dataset",
+      "web_page"
+    ]
+  },
+  "format": {
+    "font": [
+      "Times New Roman"
+    ],
+    "velicina_pt": 12,
+    "prored": 1.5,
+    "poravnanje": "obostrano",
+    "margine_cm": {
+      "gore": 2.5,
+      "dolje": 2.5,
+      "lijevo": 2.5,
+      "desno": 2.5
+    },
+    "lice": "trece-jednina",
+    "naslov_poglavlja_pt": 16,
+    "numeracija": {
+      "opis": "arapski brojevi dolje desno, od Uvoda (1) do Zaključka; naslovnica, sažetak i sadržaj bez broja",
+      "prednji_dio": "bez",
+      "tijelo": "arapski",
+      "tijelo_pocinje_od": 1,
+      "prijelom_kod": "uvod"
+    },
+    "odlomak": {
+      "min_redaka": 5,
+      "max_redaka": 14
+    }
+  },
+  "struktura": {
+    "opseg": {
+      "seminarski": {
+        "stranice": [
+          15,
+          25
+        ],
+        "izvori_min": 15
+      },
+      "zavrsni": {
+        "stranice": [
+          30,
+          50
+        ],
+        "izvori_min": 15,
+        "dijelovi": {
+          "sazetak": {
+            "rijeci_min": 300,
+            "rijeci_max": 500
+          }
+        }
+      }
+    },
+    "obavezni_dijelovi": [
+      "naslovnica",
+      "sazetak",
+      "sadrzaj",
+      "uvod",
+      "zakljucak",
+      "literatura",
+      "popis-tablica-slika-grafikona"
+    ],
+    "prikazi": {
+      "natpis": "iznad",
+      "izvor_ispod": true,
+      "mora_biti_spomenut_u_tekstu": true,
+      "ne_smije_se_lomiti": true
+    }
+  },
+  "predaja": {
+    "napomena": "Seminarski: Word + PowerPoint (izlaganje oko 15 min) šalju se e-mailom nositelju kolegija; seminar nosi 30 % ocjene. Naslovnica po Moodle predlošku: retci ustanove 14 pt, „SEMINARSKI RAD” 18 pt (oko 15. retka), NASLOV TEME 26 pt, STUDENT / MATIČNI BROJ / MENTOR 14 pt, „Knin, godina.” 14 pt. Naručitelj (Daniel) traži skromniju naslovnicu: ustanova 12 pt bez podebljanja, SEMINARSKI RAD 14 pt, naslov 18 pt podebljano, ostalo 12 pt — predložak je izvor istine kad mentor ne kaže drukčije."
+  },
+  "obrana": {
+    "napomena": "Seminarski se izlaže uz PowerPoint, oko 15 minuta."
+  },
+  "napomene": [
+    "PRIKAZI: tablica ima naslov IZNAD („Tablica 1. Naslov”), slika i grafikon naslov ISPOD („Grafikon 1. Naslov”, „Slika 1. Naslov”); ispod svakog prikaza „Izvor: …”. Polje `prikazi.natpis` opisuje tablice; za slike i grafikone vrijedi ispod (schema ne dopušta dvije vrijednosti).",
+    "Naslovi poglavlja: upute u tekstu kažu 16 pt podebljano, Moodle slajd za seminar 14 pt; potpoglavlja 14 pt (odnosno 12 pt). Naslovi numerirani 1., 1.1.",
+    "Sažetak: za završni rad 300-500 riječi + engleski; za seminarski nije propisan, pa opseg zadaje naručitelj (u sesiji 19. 12. 2026.: 150-200 riječi).",
+    "Uvlake prvog retka nema; tekst obostrano poravnat.",
+    "Izjava o korištenju AI alata nije propisana uputama, ali je ima uzor s istog veleučilišta (seminar UIS, 2026.), pa se stavlja ispred literature.",
+    "Prijelom pred svakim poglavljem nije propisan; uzor ga nema (4 ručna prijeloma, 0 pageBreakBefore).",
+    "Dohvat uputa: .doc s veleknin.hr ne prolazi proxy ni WebFetch; tekst se čita kroz Google Docs viewer u pregledniku.",
+    "Razrada nema propisan naslov „Obrada teme”: poglavlja tijela nose tematske naslove (2., 3., 4.), pa `obrada-teme` nije u obaveznim dijelovima."
+  ],
+  "primjerci": [
+    {
+      "naziv": "Seminar UIS (deepfake i lokalni brend), VMMK, 2026. — uzor naručitelja",
+      "izmjereno": "2026-12-19",
+      "margine_twip": 1417,
+      "poravnanje_jc": {
+        "left": 163,
+        "center": 34,
+        "right": 2
+      },
+      "pageBreakBefore": 0,
+      "rucni_prijelomi": 4,
+      "dijelovi": [
+        "fusnote s objašnjenjima",
+        "Izjava o korištenju AI alata",
+        "Literatura i izvori",
+        "prilozi"
+      ],
+      "napomena": "Opservacija, ne norma; citati APA s točkom iza godine (Autor, 2024., str. X) — razlikuje se od primjera u uputama."
+    }
+  ],
+  "provenance": {
+    "default": {
+      "source": "Upute za pisanje završnog i seminarskog rada, VMMK Knin, siječanj 2024.",
+      "type": "explicit",
+      "confidence": 0.8,
+      "verified_at": "2026-12-19"
+    },
+    "rules": {
+      "/struktura/opseg/seminarski": {
+        "source": "Moodle slajd „Seminarski rad” (najmanje 15 stranica); gornja granica izvedena",
+        "type": "derived",
+        "confidence": 0.6,
+        "verified_at": "2026-12-19"
+      },
+      "/format/naslov_poglavlja_pt": {
+        "source": "Upute 2024 (16 pt) naspram Moodle slajda (14 pt) — proturječno",
+        "type": "explicit",
+        "confidence": 0.5,
+        "verified_at": "2026-12-19"
+      },
+      "/format/odlomak": {
+        "source": "Nije propisano; izvedeno iz zahtjeva naručitelja (nijedan odlomak od 1-3 rečenice)",
+        "type": "derived",
+        "confidence": 0.5,
+        "verified_at": "2026-12-19"
+      },
+      "/citiranje/razmak_izmedu_jedinica": {
+        "source": "Zahtjev naručitelja u sesiji 19. 12. 2026.",
+        "type": "derived",
+        "confidence": 0.6,
+        "verified_at": "2026-12-19"
+      }
+    }
+  }
+}

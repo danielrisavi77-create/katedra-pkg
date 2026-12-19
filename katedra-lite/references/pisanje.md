@@ -266,6 +266,23 @@ tona je najbrži način da tekst postane točan i mrtav.
 
 ---
 
+### 5.1 Što je naručitelj morao ispravljati na seminaru (VMMK Knin, 19. 12. 2026.)
+
+Svaka stavka je jedna ruka popravaka koju je naručitelj tražio nakon prve isporuke. Vrijedi
+kao zadano za seminarske radove dok profil ili mentor ne kažu drukčije.
+
+| Ne piši / ne radi | Piši / radi | Zašto |
+|---|---|---|
+| odlomak od 1-3 rečenice, jedna rečenica sama u retku | spoji sa susjednim odlomkom koji izvodi isti potez, uz prijelaznu rečenicu; najava prikaza ide na kraj spojenog odlomka | naručitelj traži da „nijedna rečenica ne stoji sama”; `check_paragraphs.py` s profilom to mjeri (od kvara 182 bez stavki popisa) |
+| podebljani izrazi u tijelu („**Amazon kao kanal**”) i podebljane stavke sadržaja | bez podebljanja u tekstu i sadržaju; podebljani su samo naslovi poglavlja i naslovnica | podebljanje u tijelu čita se kao strojni tekst |
+| natpis i izvor prikaza centrirani | natpis i „Izvor: …” skroz lijevo, bez podebljanja | traženo izrijekom; profil daje samo položaj (iznad/ispod) |
+| crta iznad fusnota (zadani separator) | bez separatora (v. rad-orchestrator, docx-js) | traženo izrijekom, dvaput |
+| tablica u sivoj/crnoj | zaglavlje u plavo-zelenoj, blagi zebra-redci, bez vertikalnih rubova debljih od tankih | traženo izrijekom |
+| grafikon s naslovom i legendom u slici, „generički” izgled | naslov i izvor izvan slike (u tekstu), legenda ispod, oznake vrijednosti, jedna boja za Hrvatsku i jedna za EU | „ne smije izgledati Claudovski” |
+| popis literature lijevo poravnat ili s visećom uvlakom | po profilu; na VMMK obostrano, bez uvlake, razmak između jedinica | traženo izrijekom |
+| popis prikaza kao jedan miješani popis | zasebno „Popis tablica”, „Popis slika”, „Popis grafikona” | traženo izrijekom |
+| „Tablica 2” upisana rukom | SEQ natpis + REF unakrsna referenca s izračunatom vrijednošću | unakrsne reference traže se izrijekom; polje s vrijednošću nije nalaz (rad-audit 30) |
+
 ## 6. Isporuka
 
 Na kraju svake veće isporuke — tablica **„RUČNO PROVJERI"**:

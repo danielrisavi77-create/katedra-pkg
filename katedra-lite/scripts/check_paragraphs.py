@@ -326,7 +326,9 @@ def main():
         ap.error(f"--pdf: nema datoteke {args.pdf}. Što napraviti: provjeri putanju "
                  "ili izostavi --pdf pa se .docx renderira sam.")
 
-    odl, _ = H.ucitaj(args.rad)
+    # Kvar 182: stavke numeriranog popisa (istraživačka pitanja) nisu odlomci;
+    # bez bez_nabrajanja svaka je bila „ispod 5 redaka".
+    odl, _ = H.ucitaj(args.rad, bez_nabrajanja=True)
     if not odl:
         sys.exit("Nije pronađen prozni tekst.")
 
