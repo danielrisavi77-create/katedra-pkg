@@ -292,7 +292,7 @@ def _iz_docdefaults(docx_put):
 
 
 def _efektivno(p, atr, dd=""):
-    """Stvarno primijenjeno svojstvo odlomka (kvar 29): izravni format, pa stil
+    """Stvarno primijenjeno svojstvo odlomka (kvar 32): izravni format, pa stil
     i njegovi bazni stilovi, pa docDefaults. `None` samo ako nigdje nije zadano."""
     v = getattr(p.paragraph_format, atr)
     if v is not None:
@@ -351,7 +351,7 @@ def provjeri_format(P, docx_put, d, profil):
     # Provjera samo po docDefaults zato lažno prijavljuje da proreda nema.
     trazeni = fmt.get("prored")
     if trazeni:
-        # Kvar 29: vrijednost se razrješava kroz lanac odlomak → stil → bazni stil →
+        # Kvar 32: vrijednost se razrješava kroz lanac odlomak → stil → bazni stil →
         # docDefaults, kako ju Word primjenjuje. Prije se čitao samo izravni
         # format odlomka, pa je prored 1,5 zadan u stilu Normal javljen kao
         # „nije zadan ni na odlomcima ni u stilu", a krivi prored u stilu prolazio tiho.
@@ -570,7 +570,7 @@ def provjeri_prikaze(P, d, prelomi_put):
         if isinstance(el, Table):
             continue
         t = el.text.strip()
-        # Kvar 28: naslov popisa smije nositi redni broj („9. POPIS TABLICA"), kao
+        # Kvar 31: naslov popisa smije nositi redni broj („9. POPIS TABLICA"), kao
         # što ga KRAJ_TIJELA već dopušta za „8. LITERATURA". Bez toga su stavke
         # popisa brojane kao natpisi tijela: „[1, 2, 1, 2]" je dalo blokirajuću
         # grešku na urednom radu s dvije tablice.

@@ -1,11 +1,20 @@
-# v2.4.6 — učenje sa seminarskog rada (Libertas, 10. 11. 2026.; spojeno nakon v2.4.5)
+# v2.4.7 — učenje sa seminarskog rada (Libertas, 10. 11. 2026.; spojeno nakon v2.4.6)
 
 Rad je sastavljen iz PDF-a („Microsoft Print to PDF", tekstni sloj bez č/ć/đ) u Word sa živim sadržajem po profilu `libertas.json`. Tri nalaza izmjerena na tom radu i četvrti iz live trigger evala na PR-u #73; ograde u `bin/testovi.sh`.
 
-* **Kvar 185 (katedra-lite) — neadmitiran profil javljao se kao „nema profila".** `profile_resolver.py --fakultet libertas` sada imenuje `libertas.json`, njegov status i točnu naredbu `--profil-datoteka`; politika admisije nije dirana. Ograda `test_profil_ruta.py`, baseline izlaz 1 → 0 (5/5).
-* **rad-docx kvar 28 — numerirani „9. POPIS TABLICA" brojao se kao tijelo.** Lažna blokirajuća greška `[1, 2, 1, 2]` na urednom radu. Na stvarnom radu `❌ GREŠKE (1)` → `✅ nijedna greška`; negativna kontrola (popis kraći od tijela) i dalje pada.
-* **rad-docx kvar 29 — prored iz stila.** Provjera je čitala samo izravni format odlomka: 1,5 u stilu Normal javljen je kao „nije zadan", a 1,0 u stilu prolazio je tiho. Sada lanac odlomak → stil → bazni stil → docDefaults. Ograda `test_provjeri_predaju_popis.py`, baseline 2/6 → 6/6; recenzija PR-a #73 dodala je tri testa (statični sadržaj, lanac baznih stilova), 9/9.
-* **Kvar 186 (katedra-lite) — okidanje za skraćivanje opsega.** Upit „79 stranica, a smije 50" okidao je 0/3 u live evalu (na `main` 0,33). Opis kartice sada imenuje skraćivanje rada na dopušteni broj stranica; ograda je novo sidro u R71.
+* **Kvar 186 (katedra-lite) — neadmitiran profil javljao se kao „nema profila".** `profile_resolver.py --fakultet libertas` sada imenuje `libertas.json`, njegov status i točnu naredbu `--profil-datoteka`; politika admisije nije dirana. Ograda `test_profil_ruta.py`, baseline izlaz 1 → 0 (5/5).
+* **rad-docx kvar 31 — numerirani „9. POPIS TABLICA" brojao se kao tijelo.** Lažna blokirajuća greška `[1, 2, 1, 2]` na urednom radu. Na stvarnom radu `❌ GREŠKE (1)` → `✅ nijedna greška`; negativna kontrola (popis kraći od tijela) i dalje pada.
+* **rad-docx kvar 32 — prored iz stila.** Provjera je čitala samo izravni format odlomka: 1,5 u stilu Normal javljen je kao „nije zadan", a 1,0 u stilu prolazio je tiho. Sada lanac odlomak → stil → bazni stil → docDefaults. Ograda `test_provjeri_predaju_popis.py`, baseline 2/6 → 6/6; recenzija PR-a #73 dodala je tri testa (statični sadržaj, lanac baznih stilova), 9/9.
+* **Kvar 187 (katedra-lite) — okidanje za skraćivanje opsega.** Upit „79 stranica, a smije 50" okidao je 0/3 u live evalu (na `main` 0,33). Opis kartice sada imenuje skraćivanje rada na dopušteni broj stranica; ograda je novo sidro u R71.
+
+# v2.4.6 — učenje sa seminara VMMK Knin (SHEIN, Marketing i poslovna komunikacija, 19. 12. 2026.)
+
+Sesija: seminarski „Analiza poslovnog modela i konkurentske strategije poduzeća SHEIN …”, vođen ručno po rad-orchestrator 1a, python-docx graditelj mimo rad-docx. Korisnica je nakon prve isporuke tražila šest rundi ispravaka formata, dvije runde slika, ispravak brojeva na shemi i čišćenje metapodataka. Ograda: `scripts/tests/test_ucenje_2026_12_19_shein.py` u `bin/testovi.sh`, **0/1 (iznimka) → 6/6**.
+
+* **Kvar 185 — podebljana oznaka na početku odlomka** (`check_ai_style.py`): na poglavlju 4 iz verzije v3 ništa → `✗ podebljana oznaka na početku odlomka 9×`; predana verzija 0. `--json` nosi `podebljane_oznake`.
+* **`references/pisanje.md` §5.3** — deset stavki: povezana proza umjesto oznaka, format slika pitati jednom (zadano uređivo u Wordu), brojevi shema redom čitanja, decimalni zarez u oznakama grafikona, naslovnica redak po redak sa zadnjim retkom u podnožju, vlastiti izračun s fusnotom, autorovo iskustvo kao motivacija a ne dokaz, superlativ ili pravni događaj samo s izvorom, metapodaci prije svake isporuke, uzor kad upute dopuštaju više stilova.
+* **`references/predaja.md`** — metapodaci zadanog predloška python-docx i ugrađenih tablica grafikona.
+* Motor: rad-audit 35, rad-docx 28–30 i `prikazi_word.py`; rad-orchestrator §1b (python-docx put) i §1c (popis prije slanja).
 
 # v2.4.5 — učenje sa seminara EFZG ITUP (KeePass, 19. 12. 2026.)
 

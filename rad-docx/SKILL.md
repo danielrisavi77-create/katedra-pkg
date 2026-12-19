@@ -1,6 +1,6 @@
 ---
 name: rad-docx
-description: "Motor izrade predajnog .docx-a iz markdown rukopisa: paginacija do fiksne točke, živa polja (TOC/SEQ/REF), nedjeljivi prikazi, sekcije, provjera prije predaje i povratka iz Worda. Aktiviraj na 'izgradi docx iz rukopisa', 'gradi.py', 'provjeri_predaju', 'sadržaj nema brojeve stranica'. Kućni stil daje satelit; plan i audit vodi katedra-lite. v2.4.6."
+description: "Motor izrade predajnog .docx-a iz markdown rukopisa: paginacija do fiksne točke, živa polja (TOC/SEQ/REF), nedjeljivi prikazi, sekcije, provjera prije predaje i povratka iz Worda. Aktiviraj na 'izgradi docx iz rukopisa', 'gradi.py', 'provjeri_predaju', 'sadržaj nema brojeve stranica'. Kućni stil daje satelit; plan i audit vodi katedra-lite. v2.4.7."
 ---
 
 # RAD-DOCX — od rukopisa do predajnog dokumenta
@@ -150,6 +150,19 @@ Izlazni kod 1 = **ne predaje se**. Provjerava, po redu težine:
 7. slike umetnute u zadanoj širini
 8. nema ostataka `[PROVJERI STR.]` i `[TREBA IZVOR]`
 
+### 6. Sheme i grafikoni koje korisnik uređuje u Wordu
+
+`scripts/prikazi_word.py` gradi sheme kao Word tablice (`shema_bmc`, `shema_proces`) i
+izvorne Word grafikone s ugrađenom tablicom podataka (`oznaka_grafikona` u tijelu, pa
+`ugradi_grafikone` nad gotovim .docx-om). Brojevi na shemi dodjeljuju se redom čitanja,
+oznake podataka pišu se u hrvatskom zapisu (`hr_broj`), `c:axId` iz python-pptx se
+normalizira, a ugrađena tablica ne nosi autora alata (kvarovi 28–30; ograda
+`scripts/tests/test_prikazi_word.py`). Zadano za seminare kad korisnik ne traži sliku:
+
+```bash
+python3 <SKILL>/scripts/prikazi_word.py ugradi rad.docx grafikoni.json --izlaz rad2.docx
+```
+
 ## Reference — čitaj po potrebi, ne unaprijed
 
 | Datoteka | Odgovara na |
@@ -158,7 +171,7 @@ Izlazni kod 1 = **ne predaje se**. Provjerava, po redu težine:
 | `references/polja.md` | `TOC`, `PAGEREF`, `REF`, zabilješke, dvije varijante |
 | `references/prikazi.md` | natpis/izvor kao nedjeljiv blok, unakrsne reference i hrvatska deklinacija |
 | `references/brojke.md` | `model.json`, osnovica zaokruživanja, crna lista, komponente zadatka |
-| `references/zamke.md` | 29 stvarnih kvarova: `docx-js`, python-docx, LibreOffice, matplotlib, mjerenje, provenijencija stranica, autor-godina uparivanje |
+| `references/zamke.md` | 32 stvarnih kvarova: `docx-js`, python-docx, LibreOffice, matplotlib, mjerenje, provenijencija stranica, autor-godina uparivanje |
 
 ## Ciljani zahvat u već postojećem DOCX-u
 

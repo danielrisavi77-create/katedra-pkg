@@ -679,7 +679,66 @@ Ista ćelija nakon ciljane zamjene:       2 w:rPr čvora
 Test koristi samo izmišljene podatke. Cijeli privatni rad nije testni fixture;
 njegova naslovnica ni fakultetska praksa nisu postali univerzalno pravilo.
 
-## 28. Numerirani naslov popisa tablica brojao se kao tijelo rada
+## 28. Izvorni grafikon iz python-pptx nosi negativne `c:axId`
+
+**Simptom.** Seminar SHEIN (VMMK Knin, 19. 12. 2026.): grafikoni napravljeni u python-pptx
+i presađeni u .docx kao uređivi Word grafikoni pali su na validaciji: `c:axId val="-2068027336"`,
+a shema traži `xsd:unsignedInt`. Word takav dokument nudi „popraviti”.
+
+**Uzrok.** python-pptx identifikatore osi generira kao slučajni potpisani 32-bitni broj.
+PowerPoint ih tolerira, validator i Word ne.
+
+**Popravak.** `scripts/prikazi_word.py` pri ugradnji normalizira `axId` i `crossAx` na
+apsolutnu vrijednost (par ostaje uparen jer se mijenja isti broj na oba mjesta).
+
+**Gdje.** `scripts/prikazi_word.py::_grafikon_dijelovi`, ograda
+`scripts/tests/test_prikazi_word.py` (K28).
+
+```text
+prije:  <c:axId val="-2068027336"/>   validate.py: FAILED
+poslije: <c:axId val="2068027336"/>   validate.py: All validations PASSED!
+```
+
+## 29. Oznake podataka u hrvatskom radu ispisivale su se s decimalnom točkom
+
+**Simptom.** Isti seminar: stupci i linija nosili su „32.1”, „41.1 %” u radu koji u tekstu
+i tablicama piše „32,1”, „41,1 %”.
+
+**Uzrok.** Oznaka s `numFmt` „0.0” prikazuje se prema regionalnim postavkama programa koji
+otvara datoteku; LibreOffice i Word s engleskim postavkama daju točku.
+
+**Popravak.** Oznake se upisuju kao tekst u hrvatskom zapisu (`hr_broj`: decimalni zarez,
+točka za tisuće, nerazbijeni razmak pred jedinicom). Cijena: nakon promjene podataka u
+ugrađenoj tablici oznaku treba ispraviti ručno, što se korisniku kaže.
+
+**Gdje.** `scripts/prikazi_word.py::hr_broj`, ograda K29.
+
+```text
+prije:  32.1 · 38.7 · 41.8 · 41.1 %
+poslije: 32,1 · 38,7 · 41,8 · 41,1 %
+```
+
+## 30. Shema s brojevima po izvorniku čitala se unatrag
+
+**Simptom.** Isti seminar: Business Model Canvas numeriran po Osterwalderu (Segmenti 1,
+Ponuda 2 … Partneri 8, Troškovi 9) slijeva nadesno čitao se 8, 7, 2, 4, 1. Korisnica:
+„zašto nije logično napravljeno … a ne tipa da ide od 8, 9, od kraja prema početku”.
+
+**Uzrok.** Brojevi su bili ručno upisani u rječnik blokova, prema redoslijedu iz knjige, a
+ne prema položaju u mreži; tekst rada se ni na jedan broj nije pozivao.
+
+**Popravak.** `shema_bmc` brojeve dodjeljuje sama iz `redoslijed_citanja(raspored)`:
+pojas odozgo, unutar pojasa po stupcu, blok ispod drugoga u istom stupcu odmah iza njega.
+Ručni broj se više ne zadaje.
+
+**Gdje.** `scripts/prikazi_word.py::redoslijed_citanja`, ograda K30.
+
+```text
+prije (slijeva, gornji red):  8 · 7 · 2 · 4 · 1
+poslije:                      1 · 2 · 4 · 5 · 7   (3 i 6 ispod 2 i 5; 8 i 9 u donjem redu)
+```
+
+## 31. Numerirani naslov popisa tablica brojao se kao tijelo rada
 
 **Simptom.** Uredan seminarski rad (Libertas, 10. 11. 2026.) s dvije tablice i naslovom
 „9. POPIS TABLICA" dobio je blokirajuću grešku i upozorenje da popisa nema:
@@ -700,13 +759,13 @@ dopuštaju opcionalni redni broj `\d+(\.\d+)*\.?`. Negativna kontrola: popis s j
 stavkom manje i dalje daje „popis prikaza ne odgovara tijelu" i izlazni kod 1.
 
 **Gdje.** `scripts/provjeri_predaju.py` (blok „Kvar 86"); ograda
-`scripts/tests/test_provjeri_predaju_popis.py`, skupina `Kvar28NumeriraniPopis`. Na
+`scripts/tests/test_provjeri_predaju_popis.py`, skupina `Kvar31NumeriraniPopis`. Na
 stvarnom radu: `❌ GREŠKE (1)` → `✅ nijedna greška`. Dopuna iz recenzije PR-a #73: stavka
 statičnog sadržaja („9. POPIS TABLICA<TAB>6", `sadrzaj.py --oblik staticni`) nije granica
 dijela, inače popis počne prije tijela i rupa [1, 3] u tijelu prolazi tiho; ograda
 `test_stavka_staticnog_sadrzaja_nije_naslov_popisa`.
 
-## 29. Prored iz stila nije se vidio, a krivi prored u stilu prolazio je tiho
+## 32. Prored iz stila nije se vidio, a krivi prored u stilu prolazio je tiho
 
 **Simptom.** Isti rad ima prored 1,5 zadan u stilu Normal, ne na svakom odlomku. Provjera je
 javila `⚠ prored nije zadan ni na odlomcima ni u stilu — nasljeđuje se iz predloška`, iako je
@@ -724,7 +783,7 @@ napravljeno.
 prednost pred stilom.
 
 **Gdje.** `scripts/provjeri_predaju.py`, `_efektivno` i blok „prored"; ograda
-`test_provjeri_predaju_popis.py`, skupina `Kvar29ProredUStilu` (stil 1,5 bez nalaza; stil
+`test_provjeri_predaju_popis.py`, skupina `Kvar32ProredUStilu` (stil 1,5 bez nalaza; stil
 1,0 → `prored je 1,00, profil traži 1,5`; odlomak 1,0 nad stilom 1,5 → greška; lanac od
 sedam baznih stilova). Lanac se prati po `style_id`, ne po `id()` proxyja, jer python-docx
 za svaki `base_style` vraća novi objekt čiji id može ponovno doći: lanac se prekidao i

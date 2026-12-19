@@ -79,6 +79,8 @@ pokreni "katedra-lite: inference integration" \
   python3 "$KORIJEN/katedra-lite/scripts/tests/test_inference_integration.py"
 pokreni "rad-docx: delivery integrity D" \
   python3 "$KORIJEN/rad-docx/scripts/tests/test_delivery_integrity.py"
+pokreni "rad-docx: prikazi uređivi u Wordu (SHEIN)" \
+  python3 "$KORIJEN/rad-docx/scripts/tests/test_prikazi_word.py"
 pokreni "rad-docx: popis i prored u provjeri predaje" \
   python3 "$KORIJEN/rad-docx/scripts/tests/test_provjeri_predaju_popis.py"
 pokreni "katedra-lite: neadmitiran profil" \
@@ -105,6 +107,7 @@ pokreni "katedra-lite: stari kvarovi" python3 "$KORIJEN/katedra-lite/scripts/tes
 pokreni "katedra-lite: učenje 22. 9. 2026." python3 "$KORIJEN/katedra-lite/scripts/tests/test_ucenje_2026_09_22.py"
 pokreni "katedra-lite: učenje 8. 12. 2026." python3 "$KORIJEN/katedra-lite/scripts/tests/test_ucenje_2026_12_08.py"
 pokreni "katedra-lite: učenje 19. 12. 2026. (VMMK Knin)" python3 "$KORIJEN/katedra-lite/scripts/tests/test_ucenje_2026_12_19.py"
+pokreni "katedra-lite: učenje 19. 12. 2026. (VMMK Knin, SHEIN)" python3 "$KORIJEN/katedra-lite/scripts/tests/test_ucenje_2026_12_19_shein.py"
 # Kvar 32: registry je bio stale od v1.9.3 i nitko nije primijetio, jer --check nije
 # bio u suiti. Zakrpa profila bez ponovne admisije od sada je crvena skupina.
 pokreni "katedra-lite: registar fakulteta" python3 "$KORIJEN/katedra-lite/scripts/profile_registry.py" --check

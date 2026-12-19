@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""rad-docx kvarovi 28 i 29: lažni nalazi provjeri_predaju.py na urednom radu.
+"""rad-docx kvarovi 31 i 32: lažni nalazi provjeri_predaju.py na urednom radu.
 
 Sintetički dokument, bez privatnog rukopisa. Povod: seminarski rad (Libertas,
 10. 11. 2026.) s numeriranim naslovom „9. POPIS TABLICA" i proredom 1,5
@@ -52,7 +52,7 @@ def pokreni(docx_put, profil):
     return r.returncode, r.stdout + r.stderr
 
 
-class Kvar28NumeriraniPopis(unittest.TestCase):
+class Kvar31NumeriraniPopis(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
         self.profil = self.tmp / "profil.json"
@@ -100,7 +100,7 @@ class Kvar28NumeriraniPopis(unittest.TestCase):
         self.assertNotIn("popis prikaza nije nađen", izlaz, izlaz)
 
 
-class Kvar29ProredUStilu(unittest.TestCase):
+class Kvar32ProredUStilu(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
         self.profil = self.tmp / "profil.json"

@@ -1,3 +1,8 @@
+# v2.4.6 — metapodaci zadanog predloška python-docx (VMMK Knin, SHEIN, 19. 12. 2026.; kvar 35)
+
+* **Kvar 35 — `provjeri_metapodatke.py`.** Datum 2013-12-23 iz predloška, sličica i autor alata u ugrađenim xlsx-ovima grafikona prolazili su bez nalaza; `--ocisti-curenje` nije brisao `dc:creator = python-docx` iako je docstring to obećavao. Isti rad: 2 upozorenja → 2 greške + sličica; nakon čišćenja nijedan od tih nalaza, `validate.py` prolazi. `w:rsid` i dalje netaknut. R56.
+* **Provjereno.** Suite 240/240; `engine_contract.json` osvježen.
+
 # v2.4.5 — dva lažna nalaza i slijepa točka za metapodatke prezentacije (EFZG ITUP, KeePass, 19. 12. 2026.; kvarovi 32–34)
 
 Rad: EFZG seminarski, hrvatska APA, 37 jedinica literature (deset jedinica istog autora iz 2026. sa sufiksima a–j), 33 slike, 6 tablica, uz prezentaciju i govor.

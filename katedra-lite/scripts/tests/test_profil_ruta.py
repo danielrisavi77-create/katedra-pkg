@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""katedra-lite kvar 185: neadmitiran profil na disku ne smije se javiti kao „nema profila"."""
+"""katedra-lite kvar 186: neadmitiran profil na disku ne smije se javiti kao „nema profila"."""
 from pathlib import Path
 import subprocess
 import sys
@@ -15,7 +15,7 @@ def resolver(*args):
     return r.returncode, r.stdout + r.stderr
 
 
-class Kvar185NeadmitiranProfil(unittest.TestCase):
+class Kvar186NeadmitiranProfil(unittest.TestCase):
     def test_libertas_postoji_a_nije_admitiran(self):
         self.assertTrue((FAK / "libertas.json").exists())
         kod, izlaz = resolver("--fakultet", "libertas", "--tip", "seminarski")
