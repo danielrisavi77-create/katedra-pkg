@@ -678,3 +678,62 @@ Ista ćelija nakon ciljane zamjene:       2 w:rPr čvora
 
 Test koristi samo izmišljene podatke. Cijeli privatni rad nije testni fixture;
 njegova naslovnica ni fakultetska praksa nisu postali univerzalno pravilo.
+
+## 28. Izvorni grafikon iz python-pptx nosi negativne `c:axId`
+
+**Simptom.** Seminar SHEIN (VMMK Knin, 19. 12. 2026.): grafikoni napravljeni u python-pptx
+i presađeni u .docx kao uređivi Word grafikoni pali su na validaciji: `c:axId val="-2068027336"`,
+a shema traži `xsd:unsignedInt`. Word takav dokument nudi „popraviti”.
+
+**Uzrok.** python-pptx identifikatore osi generira kao slučajni potpisani 32-bitni broj.
+PowerPoint ih tolerira, validator i Word ne.
+
+**Popravak.** `scripts/prikazi_word.py` pri ugradnji normalizira `axId` i `crossAx` na
+apsolutnu vrijednost (par ostaje uparen jer se mijenja isti broj na oba mjesta).
+
+**Gdje.** `scripts/prikazi_word.py::_grafikon_dijelovi`, ograda
+`scripts/tests/test_prikazi_word.py` (K28).
+
+```text
+prije:  <c:axId val="-2068027336"/>   validate.py: FAILED
+poslije: <c:axId val="2068027336"/>   validate.py: All validations PASSED!
+```
+
+## 29. Oznake podataka u hrvatskom radu ispisivale su se s decimalnom točkom
+
+**Simptom.** Isti seminar: stupci i linija nosili su „32.1”, „41.1 %” u radu koji u tekstu
+i tablicama piše „32,1”, „41,1 %”.
+
+**Uzrok.** Oznaka s `numFmt` „0.0” prikazuje se prema regionalnim postavkama programa koji
+otvara datoteku; LibreOffice i Word s engleskim postavkama daju točku.
+
+**Popravak.** Oznake se upisuju kao tekst u hrvatskom zapisu (`hr_broj`: decimalni zarez,
+točka za tisuće, nerazbijeni razmak pred jedinicom). Cijena: nakon promjene podataka u
+ugrađenoj tablici oznaku treba ispraviti ručno, što se korisniku kaže.
+
+**Gdje.** `scripts/prikazi_word.py::hr_broj`, ograda K29.
+
+```text
+prije:  32.1 · 38.7 · 41.8 · 41.1 %
+poslije: 32,1 · 38,7 · 41,8 · 41,1 %
+```
+
+## 30. Shema s brojevima po izvorniku čitala se unatrag
+
+**Simptom.** Isti seminar: Business Model Canvas numeriran po Osterwalderu (Segmenti 1,
+Ponuda 2 … Partneri 8, Troškovi 9) slijeva nadesno čitao se 8, 7, 2, 4, 1. Korisnica:
+„zašto nije logično napravljeno … a ne tipa da ide od 8, 9, od kraja prema početku”.
+
+**Uzrok.** Brojevi su bili ručno upisani u rječnik blokova, prema redoslijedu iz knjige, a
+ne prema položaju u mreži; tekst rada se ni na jedan broj nije pozivao.
+
+**Popravak.** `shema_bmc` brojeve dodjeljuje sama iz `redoslijed_citanja(raspored)`:
+pojas odozgo, unutar pojasa po stupcu, blok ispod drugoga u istom stupcu odmah iza njega.
+Ručni broj se više ne zadaje.
+
+**Gdje.** `scripts/prikazi_word.py::redoslijed_citanja`, ograda K30.
+
+```text
+prije (slijeva, gornji red):  8 · 7 · 2 · 4 · 1
+poslije:                      1 · 2 · 4 · 5 · 7   (3 i 6 ispod 2 i 5; 8 i 9 u donjem redu)
+```

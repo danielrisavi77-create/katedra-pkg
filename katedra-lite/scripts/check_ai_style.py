@@ -278,6 +278,60 @@ def nalazi(a):
     return out
 
 
+# ------------------------------------------- kvar 185: podebljana oznaka kao pseudonaslov
+# Seminar SHEIN (VMMK Knin, 19. 12. 2026.): u 4.2 devet odlomaka počinjalo je
+# s „**Segmenti kupaca.** …”, „**Ponuda vrijednosti.** …”. Alat je mjerio
+# koheziju i ritam, a oznake nije vidio, jer `hr_text.ucitaj` skida oznake
+# markdowna i čita samo tekst. Naručiteljica je tražila da se bold makne i da
+# blokovi budu povezani prozom. Natpisi prikaza („**Tablica 2. …**”) nisu oznake.
+_NIJE_OZNAKA = re.compile(r"(?i)^(tablica|slika|grafikon|prikaz|prilog|izvor|napomena|"
+                          r"klju[čc]ne\s+rije[čc]i|key\s*words?)\b")
+_MD_OZNAKA = re.compile(r"^\*\*([^*\n]{2,70}?)([.:])?\*\*([.:])?\s+\S")
+
+
+def podebljane_oznake(putanja):
+    """Odlomci koji počinju kratkom podebljanom oznakom iza koje slijedi običan tekst."""
+    p = str(putanja)
+    nadeno = []
+    if p.endswith(".docx"):
+        try:
+            from docx import Document
+        except ImportError:
+            return nadeno
+        for par in Document(p).paragraphs:
+            runovi = [r for r in par.runs if r.text]
+            if len(runovi) < 2 or not runovi[0].bold:
+                continue
+            oznaka = ""
+            i = 0
+            while i < len(runovi) and runovi[i].bold:
+                oznaka += runovi[i].text
+                i += 1
+            ostatak = "".join(r.text for r in runovi[i:]).strip()
+            oznaka = oznaka.strip()
+            if (2 <= len(oznaka) <= 70 and oznaka.rstrip().endswith((".", ":"))
+                    and len(ostatak) >= 40 and not _NIJE_OZNAKA.match(oznaka)):
+                nadeno.append(oznaka.rstrip(".: "))
+        return nadeno
+    with open(p, encoding="utf8") as f:
+        for red in f:
+            m = _MD_OZNAKA.match(red.strip())
+            if m and (m.group(2) or m.group(3)) and not _NIJE_OZNAKA.match(m.group(1)):
+                nadeno.append(m.group(1).strip())
+    return nadeno
+
+
+def nalaz_oznaka(oznake):
+    if not oznake:
+        return []
+    primjeri = ", ".join(f"„{o}”" for o in oznake[:4])
+    return [("x" if len(oznake) >= 3 else "!",
+             f"podebljana oznaka na početku odlomka {len(oznake)}× ({primjeri})",
+             "Pseudonaslovi u tijelu čitaju se kao strojni tekst. Makni podebljanje i "
+             "uvedi blok rečenicom koja ga veže s prethodnim (references/pisanje.md §5.3); "
+             "ako blok zaslužuje naslov, neka bude potpoglavlje.")]
+
+
 def ispis(a, nal):
     print("=" * 72)
     print(f"STIL — {a['naziv']}")
@@ -333,6 +387,8 @@ def main():
 
     a = analiza(odl)
     nal = nalazi(a)
+    oznake = podebljane_oznake(args.rad)
+    nal += nalaz_oznaka(oznake)
 
     # Q6c-zakrpa: --po-poglavljima sada doista segmentira po Heading 1 i mjeri
     # svako poglavlje zasebno, uz zbirnu ocjenu za cijeli rad.
@@ -348,7 +404,7 @@ def main():
     greske += sum(1 for _, n in dijelovi for r, *_ in n if r == "x")
 
     if args.json:
-        izlaz = {"mjere": a, "nalazi": nal}
+        izlaz = {"mjere": a, "nalazi": nal, "podebljane_oznake": oznake}
         if args.po_poglavljima:
             izlaz["poglavlja"] = [{"mjere": m, "nalazi": n} for m, n in dijelovi]
         print(json.dumps(izlaz, ensure_ascii=False, indent=1))

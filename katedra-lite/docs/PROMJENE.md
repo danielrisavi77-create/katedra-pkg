@@ -1,3 +1,12 @@
+# v2.4.6 — učenje sa seminara VMMK Knin (SHEIN, Marketing i poslovna komunikacija, 19. 12. 2026.)
+
+Sesija: seminarski „Analiza poslovnog modela i konkurentske strategije poduzeća SHEIN …”, vođen ručno po rad-orchestrator 1a, python-docx graditelj mimo rad-docx. Korisnica je nakon prve isporuke tražila šest rundi ispravaka formata, dvije runde slika, ispravak brojeva na shemi i čišćenje metapodataka. Ograda: `scripts/tests/test_ucenje_2026_12_19_shein.py` u `bin/testovi.sh`, **0/1 (iznimka) → 6/6**.
+
+* **Kvar 185 — podebljana oznaka na početku odlomka** (`check_ai_style.py`): na poglavlju 4 iz verzije v3 ništa → `✗ podebljana oznaka na početku odlomka 9×`; predana verzija 0. `--json` nosi `podebljane_oznake`.
+* **`references/pisanje.md` §5.3** — deset stavki: povezana proza umjesto oznaka, format slika pitati jednom (zadano uređivo u Wordu), brojevi shema redom čitanja, decimalni zarez u oznakama grafikona, naslovnica redak po redak sa zadnjim retkom u podnožju, vlastiti izračun s fusnotom, autorovo iskustvo kao motivacija a ne dokaz, superlativ ili pravni događaj samo s izvorom, metapodaci prije svake isporuke, uzor kad upute dopuštaju više stilova.
+* **`references/predaja.md`** — metapodaci zadanog predloška python-docx i ugrađenih tablica grafikona.
+* Motor: rad-audit 35, rad-docx 28–30 i `prikazi_word.py`; rad-orchestrator §1b (python-docx put) i §1c (popis prije slanja).
+
 # v2.4.5 — učenje sa seminara EFZG ITUP (KeePass, 19. 12. 2026.)
 
 * **Overlay `efzg-itup-seminarski`** (razina course, `--predmet itup`) iz pisane upute nositelja: 17 točaka redom, 30–50 stranica, TNR 12 / prored 1,5, izlaganje do 20 minuta, predaja kao e-knjiga + Google obrazac + e-pošta. Raspon riječi 7000–12000 izveden iz izmjerene gustoće rada (11 771 riječ na 50 stranica) da zamijeni naslijeđenih 3000–4000 iz `efzg.json`, koje su s uputom proturječne. Registry regeneriran `--bez-admisije` (advisory).
