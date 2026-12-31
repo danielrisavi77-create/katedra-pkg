@@ -177,3 +177,128 @@ kojim se riječima tražilo prije tri mjeseca ne postoji.
 - **Ne ocjenjuje je li izvor dobar.** Postoji li → `verify_sources.py`; koliko vrijedi →
   taksonomija A/B/C/D/E/X.
 - Zasićenje je **tvoja prosudba**, ne izračun. Alat ju bilježi i traži obrazloženje.
+
+## Ponovna provjera izvora u rukopisu
+
+Za provjeru već napisanog teksta vidi [postupak i ulazne formate](../docs/automatska-provjera.md). Izvode i podatke za provjeru čuvaj odvojeno od tvrdnji autora.
+
+- `scripts/source_snapshot.py` priprema lokalnu snimku dokumenta. `scripts/document_identity.py` uspoređuje bibliografske podatke. `scripts/reviewed_source.py` provjerava pripada li raniji pregled istom izvoru, izdanju i radu.
+- `scripts/manuscript_audit.py` obrađuje rukopise. `scripts/passage_audit.py` traži tekst na navedenom mjestu. `scripts/local_inference.py` omogućuje procjenu lokalnim modelom, a `scripts/second_read.py` usporedbu s drugim modelom.
+- `scripts/train_triage.py` iz ocjena odvojenih po radovima računa koeficijente. `scripts/semantic_triage.py` određuje što pregledati prvo. `scripts/review_report.py` izvozi rezultate u tablice.
+
+Prije prihvaćanja tvrdnje pročitaj odlomak u izvoru i provjeri doseg zaključka. Pronađen tekst i slaganje modela sami po sebi nisu dovoljni za potvrdu tvrdnje.
+
+### Vanjska provjera na obranjenim radovima
+
+- `scripts/fpzg_manuscript.py` pretvara tekst javnih PDF-ova u odjeljke i bibliografske zapise. Provjeri upozorenja o granicama poglavlja i neprepoznatim zapisima prije tumačenja rezultata.
+- `scripts/crossref_snapshot.py` dohvaća javne zapise prema DOI-ju. Opcija `--search-public-references` šalje naslov, autore i godinu javnih referenci Crossrefu. Koristi je samo za javne bibliografije. Izvorni rukopis ostaje neizmijenjen.
+- `scripts/scholarly_edition.py` i `scripts/edition_rules.json` razdvajaju godinu akta, prvog izdanja i pretiska te provjeravaju repozitorijske naslovnice. `scripts/catalog_identity.py` povezuje dokument s odvojenim kataloškim zapisom ili OCR-om iste datoteke. Podatak o identitetu izvora nije dokaz tvrdnje.
+- `scripts/retrieval_benchmark.py` uspoređuje službeni sažetak s uzorcima glavnih tekstova u skupini radova. Rang točnog rada mjeri pronalaženje dokumenta, a ne potporu pojedinoj tvrdnji.
+- `scripts/hrcak_documents.py` dohvaća javne članke s Hrčka prema numeričkim poveznicama u bibliografiji. Potrebni su requests, pdfinfo i pdftotext. Provjeri rezultate i izostale zapise u mapi predmemorije.
+
+## Dopuna popisa literature bez poveznica
+
+Za mapu rukopisa u JSON-u pokreni iz mape katedra-lite
+
+```bash
+python scripts/literature_discovery.py rukopisi rezultat --public-cache predmemorija
+```
+
+Opcija `--public-cache` šalje bibliografska polja javnim servisima. Koristi je za javnu literaturu.
+`scripts/discover_crossref.py` traži DOI po naslovu, autoru i godini.
+`scripts/discover_books.py` pretražuje Open Library po naslovu i autoru te uspoređuje godine izdanja.
+`scripts/discover_openalex.py` pretražuje OpenAlex i OpenAIRE po naslovu, a lokalna obrada uspoređuje autore i godine.
+Kod ograničenja servisa pogledaj datoteke `*-log.json`. Nakon isteka ograničenja ponovi naredbu s istom predmemorijom i novom izlaznom mapom.
+
+Za lokalni rad `scripts/discover_local.py --hrcak indeks.json --mods mapa-mods --out lokalno.json`
+priprema javne metapodatke Hrčka (Srce) i Dabra. Izvanmrežna usporedba prima jednu ili više datoteka kataloga
+
+```bash
+python scripts/literature_discovery.py rukopisi rezultat lokalno.json predmemorija/crossref.json --baseline postojeci-registar.json
+```
+
+Koristi samo pouzdane izvoze. Izvorne rukopise i prethodne poveznice zadrži.
+U `discovery.json` svaki je prijedlog vezan uz datoteku i ID izvora.
+`matched` označava jedinstven prijedlog iz Crossrefa za dodatnu provjeru.
+`ambiguous` i `review` zahtijevaju pregled, `incomplete` dopunu zapisa, a `not_found`
+znači da nema prihvatljivog kandidata u učitanim rezultatima. Provjeri je li dohvat dovršen.
+`registry.json` čuva metapodatke odgovora Crossrefa. Poveznica sama ne potvrđuje sadržaj tvrdnje.
+
+### Provjera izdanja i otvorenih tekstova
+
+`scripts/corroborate_doi.py` provjerava DOI-je dobivene iz dodatnih kataloga prema Crossrefu. Za različite zapise s istim identifikatorom ponovno koristi spremljeni odgovor. Ako se poklapaju časopis, svezak i raspon stranica, `issueEvidence` pomaže pri korekciji autora ili naslova. Ne razrješava nesklad automatski.
+
+`scripts/catalog_links.py` povezuje samo jedinstven zapis iz lokalnog izvoza OpenAlexa ili OpenAIRE-a s odgovarajućim naslovom, autorima i godinom. URL kataloga služi pregledu. `scripts/oa_documents.py` pretražuje otvorene tekstove prema DOI-ju, a `scripts/public_pdfs.py` zasebno provjerava HTTPS poveznice na prethodno odobrenim domenama. Za javne bibliografije primjer pokretanja iz mape katedra-lite
+
+```bash
+python scripts/catalog_links.py rezultat/discovery.json predmemorija rezultat/catalog-links.json
+python scripts/oa_documents.py --manuscripts rukopisi --discovery rezultat/discovery.json --crossref rezultat/registry.json --crossref predmemorija/crossref.json --out otvoreno
+python scripts/public_pdfs.py rukopisi izravno pdf-domene.txt --article-hosts clanci-domene.txt --skip dokumenti.json
+```
+
+Svaka lista domena sadrži točna imena domaćina odvojena novim redom. Mapa izravno mora biti nova. Za lokalnu reprizu druge naredbe dodaj `--offline`. Uspjeh preuzimanja ne potvrđuje potpunost članka, bibliografski identitet ni tvrdnju. U tablici tragovi-bez-lokatora.csv prikazani su kandidati za ručni pregled bez izvornog lokatora. Ne ubrajaju se u povezane ulomke.
+
+Za knjige `scripts/book_editions.py rezultat/discovery.json predmemorija/book-cache` dohvaća javne zapise o izdanjima Open Libraryja. Uz `scripts/catalog_links.py` navedi `--editions predmemorija/book-cache/editions.json --manuscripts rukopisi`. Prijedlog zahtijeva istovjetan naslov, puna imena autora, godinu, nakladnika, potpun popis izdanja i samo jedno podudarno izdanje. Kataloški zapis ostaje izvan potvrđenih izvora.
+
+Za ponovljeno mjerenje dodaj naredbi `scripts/review_report.py` opciju `--compare rezultat/discovery.json prije/audit.json prije/discovery.json`. Datoteka ponovna-provjera.csv prikazuje ranije nepovezane zapise s kandidatima. Promjena autora, godine, naslova ili ključeva prekida usporedbu.
+
+Opcija `--candidate-documents otvoreno/oa-docs.json` uz `--compare` proizvodi zaseban izvještaj o PDF-ovima koji nisu dobili potvrđenu poveznicu. Njihovi ulomci ne ulaze u semantičku analizu. Ako se uz isti odlomak pojavljuju različiti radovi iste godine, odabir rečenice provjerava i ime autora. Trag s više mogućih zapisa istog autora i godine ostaje za ručni pregled.
+
+### Hrvatski katalozi i ispravci prije pisanja
+
+`scripts/discover_croatian.py` uspoređuje Hrčak i Dabar te provjerava naslov, donositelja, broj i godinu službene objave u Narodnim novinama. U javnom načinu pretražuje službene stranice i dohvaća javne tekstove. Lokalni primjer koristi izvezene metapodatke i već prikupljene dokumente.
+
+```bash
+python scripts/discover_croatian.py --manuscripts rukopisi --out hrvatska --hrcak-index indeks.json --mods mapa-mods --local lokalno.json --snapshots dokumenti.json --offline
+python scripts/reconcile_references.py rukopisi rezultat/discovery.json rezultat/registry.json popravci.json
+python scripts/corroborate_catalogs.py popravci.json adrese.json predmemorija/openalex.json predmemorija/openaire.json predmemorija/crossref.json
+```
+
+U hr-conflicts.json provjeri upućuje li poveznica na pravi akt. Novela i izvorni zakon imaju zasebne identifikatore. `scripts/reconcile_references.py` uspoređuje izvorni zapis s jedinstvenim časopisom, sveskom i stranicama u registru. `scripts/corroborate_catalogs.py` daje samo adresu kataloga nakon usporedbe metapodataka. Za provjeru izdanja knjiga upotrijebi `scripts/book_editions.py popravci.json predmemorija/book-cache --catalog predmemorija/books.json --out izdanja.json`.
+
+### Skenirane stranice
+
+Za lokalni OCR postavi KATEDRA_OCR=1. Modul `scan_ocr.py` koristi pdfinfo, pdftoppm
+i Tesseract s jezicima hrv+eng. Postavi TESSDATA_PREFIX na mapu koja sadrži obje
+jezične datoteke. Za drugi prolaz na tankom naslovu koristi se Pillow. Izvornik
+ostaje neizmijenjen. Ugrađeni tekst ima prednost na svakoj stranici.
+`source_snapshot.py` pohranjuje broj fizičke stranice, pouzdanost i hash prihvaćenog
+teksta u objektu ocr. Rezultat ispod 78 ili s manje od 60 slova ostaje za provjeru.
+Nakon najviše 30 praznih stranica ili 150 sekundi pregledaj skipped i pages.
+Alternativno zaglavlje služi samo pronalaženju naslova. Ne citiraj ga kao tijelo
+članka. Usporedi brojke, vlastita imena i doslovne citate sa slikom stranice.
+Za ponovnu provjeru evidencije treba upotrijebiti iste modele i postavke kao pri uvozu.
+
+### Dodatna pretraga literature
+
+Za javnu knjižničnu pretragu koristi [pretragu NSK](nsk-library.md) i
+`scripts/discover_nsk.py`. Razlikuj kataloški zapis, digitalni primjerak i dokaz
+pojedinačne tvrdnje. Oznaka nepotpunog upita znači da popis nije iscrpan.
+
+```bash
+python scripts/reference_resolution.py ciljevi.json registar.json knjige.json izdanja.json prijedlozi.json
+python scripts/hrcak_credit.py --candidates hrvatska/hr.json --documents hrvatska/hr-docs.json --out provjereni-autori.json
+```
+
+Prva skripta izvozi provjerljive prijedloge za DOI ili izdanje knjige. Druga
+uspoređuje naslov i redoslijed potpisa na prvoj stranici PDF-a s metapodacima
+Hrčka. Radi nad izvornim snimkama i čuva hash, URL i doslovne potpise. U slučaju
+nesklada prezimena, godine, autorstva ili izdanja treba zadržati izvorni navod
+u evidenciji do završetka pregleda.
+
+Za provjeru parafraze paraphrase_review.py uspoređuje uzročnost, doseg,
+sigurnost, negaciju i smjer promjene na hrvatskom i engleskom. Ako je uključeno
+lokalno zaključivanje, do četiri rečenice provjeravaju se zasebno na istom
+ulomku. Dulje tvrdnje i djelomična potpora traže čitanje izvornika.
+Slične riječi same po sebi nisu dovoljne za preporuku. Oznake su upozorenja
+za pregled i mogu biti pogrešne, osobito kad ulomak sadrži više tema.
+
+Za proširenje pretrage javnih tekstova koristi scripts/open_fulltext.py s
+--manuscripts, --out, --targets i --skip. Kao dopunu možeš navesti
+--candidates za prethodno prikupljene adrese i --hrcak-index za DOI-jeve
+domaćih časopisa. OpenAIRE mora označiti otvorenu kopiju na razini
+konkretnog zapisa. Uvezi docs.json kroz --open-docs u provjera-potpora.mjs.
+Na naslovnicama AEI i CEPAL provjeri i autora, godinu i izdanje. Sirovi
+tekst i prijelomi stranica ostaju sačuvani. Kad nema dostupnog teksta ili
+je više mogućih zapisa, pogledaj lookup.json i ostavi navod otvoren.
+Za ponavljanje iz lokalne pohrane koristi --offline.

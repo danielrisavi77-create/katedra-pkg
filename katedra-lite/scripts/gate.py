@@ -761,7 +761,7 @@ def main(argv=None) -> int:
     if args.kao_json:
         context.atomic_write_json(
             os.path.abspath(os.path.join(korijen, args.kao_json)),
-            {"faza": args.faza, "kad": datetime.now().isoformat(timespec="seconds"),
+            {"schemaVersion": 1, "faza": args.faza, "kad": datetime.now().isoformat(timespec="seconds"),
              "sazetak": s, "koraci": rezultati})
     return kod
 

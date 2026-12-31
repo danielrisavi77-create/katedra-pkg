@@ -1,7 +1,7 @@
 """AgentResultV1.claims (Katedra app) -> claim ledger paketa (claims.jsonl + evidence.jsonl), kroz skripte.
 
 Oblik ulaza (lib/agents/contracts.ts, ClaimEvidence):
-  claims: [{id, text, citationIds: [sourceId], support: [{citationId, quote, locator}]}]
+  claims: [{id, text, citationIds: [sourceId], support: [{citationId, quote, locator, verification}]}]
 
 Što se radi, redom:
   1. za svaki citationId koji ima support: odlomci (quote) idu u .katedra/gradja_app/<sourceId>.txt,
@@ -18,6 +18,8 @@ prevodi u oblik koji strict evidence gate zna čitati. Tvrdnja bez supporta osta
 """
 from __future__ import annotations
 
+from datetime import datetime
+import hashlib
 import json
 import os
 import re
@@ -37,7 +39,33 @@ def _run(cmd: list[str], what: str) -> subprocess.CompletedProcess:
 
 
 def _norm(text: str) -> str:
-    return re.sub(r"\s+", " ", text or "").strip().lower()
+    return re.sub(r"\s+", " ", text or "").strip()
+
+
+def _complete_support(claim: dict[str, Any], known: set[str]) -> list[tuple[str, str]]:
+    """Only the authenticated app supplies verification. Require the complete set of sources."""
+    ids = claim.get("citationIds")
+    if not isinstance(ids, list) or not ids or not all(isinstance(s, str) and s in known for s in ids):
+        return []
+    items = []
+    for support in claim.get("support") or []:
+        if not isinstance(support, dict):
+            return []
+        sid = support.get("citationId")
+        decision = support.get("verification")
+        quote, locator = support.get("quote"), support.get("locator")
+        if (sid not in ids or not isinstance(quote, str) or not quote.strip()
+                or not isinstance(locator, str) or not locator.strip()
+                or not isinstance(decision, dict) or decision.get("method") != "independent_gateway"
+                or decision.get("status") != "verified" or decision.get("claimSupported") != "supported"):
+            return []
+        try:
+            datetime.fromisoformat(str(decision.get("checkedAt", "")).replace("Z", "+00:00"))
+        except ValueError:
+            return []
+        # Preserve the real locator alongside the passage, distinct from its generated file page.
+        items.append((sid, json.dumps([_norm(locator), _norm(quote)], ensure_ascii=False)))
+    return list(dict.fromkeys(items)) if {sid for sid, _ in items} == set(ids) else []
 
 
 def ingest_claims(agent_result: dict[str, Any] | None, project_root: str, scripts_dir: str,
@@ -54,16 +82,15 @@ def ingest_claims(agent_result: dict[str, Any] | None, project_root: str, script
 
     # 1. građa iz supporta, po izvoru
     quotes_by_source: dict[str, list[str]] = {}
-    for c in claims:
-        for s in c.get("support") or []:
-            sid, q = str(s.get("citationId") or ""), str(s.get("quote") or "").strip()
-            if sid in known and q:
-                quotes_by_source.setdefault(sid, []).append(q)
+    checked = [_complete_support(c, known) for c in claims]
+    for items in checked:
+        for sid, q in items:
+            quotes_by_source.setdefault(sid, []).append(q)
     gradja = os.path.join(kat, "gradja_app")
     os.makedirs(gradja, exist_ok=True)
     evidence_path = os.path.join(kat, "evidence.jsonl")
     for sid, quotes in quotes_by_source.items():
-        path = os.path.join(gradja, f"{re.sub(r'[^A-Za-z0-9_-]', '_', sid)}.txt")
+        path = os.path.join(gradja, hashlib.sha256(sid.encode("utf-8")).hexdigest() + ".txt")
         with open(path, "w", encoding="utf-8") as f:
             f.write("\n\n".join(dict.fromkeys(quotes)) + "\n")
         _run([sys.executable, os.path.join(scripts_dir, "evidence_ingest.py"), path, "--source-id", sid,
@@ -76,7 +103,7 @@ def ingest_claims(agent_result: dict[str, Any] | None, project_root: str, script
     # 2. + 3. tvrdnje i veze
     claims_path = os.path.join(kat, "claims.jsonl")
     linked = 0
-    for c in claims:
+    for c, items in zip(claims, checked):
         cid = str(c.get("id") or "")
         cmd = [sys.executable, os.path.join(scripts_dir, "claim_ledger.py"), "add", "--project-root", project_root,
                "--claims", claims_path, "--text", str(c["text"])]
@@ -87,13 +114,13 @@ def ingest_claims(agent_result: dict[str, Any] | None, project_root: str, script
             cmd += ["--chapter", str(chapter)]
         r = _run(cmd, "claim_ledger add")
         claim_id = cid or _claim_id_from(r.stdout, claims_path)
-        for s in c.get("support") or []:
-            sid, q = str(s.get("citationId") or ""), _norm(str(s.get("quote") or ""))
-            if not q:
-                continue
-            ev = next((e for e in evidence if e.get("source_id") == sid and (q in _norm(e.get("text") or e.get("passage_text") or "") or _norm(e.get("text") or e.get("passage_text") or "") in q)), None)
-            if not ev:
-                continue
+        # Exact (source, locator, passage) matches only. A partial ingestion cannot pass.
+        matched = [next((ev for ev in evidence if ev.get("source_id") == sid
+                         and _norm(ev.get("text") or ev.get("passage_text") or "") == q), None)
+                   for sid, q in items]
+        if not all(matched):
+            continue
+        for ev in matched:
             _run([sys.executable, os.path.join(scripts_dir, "claim_ledger.py"), "link", "--project-root", project_root,
                   "--claims", claims_path, "--evidence", evidence_path, "--claim-id", claim_id,
                   "--evidence-id", str(ev["evidence_id"]), "--relation", "supports"], "claim_ledger link")

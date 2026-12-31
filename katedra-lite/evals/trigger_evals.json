@@ -94,5 +94,21 @@
  {
   "query": "Napravi mi bazu u Supabaseu za korisnike aplikacije.",
   "should_trigger": false
+ },
+ {
+  "query": "Katedra Lightskill, skrati mi ovaj diplomski na 50 stranica.",
+  "should_trigger": true
+ },
+ {
+  "query": "Usporedi mentorove komentare na diplomski s mojom zadnjom verzijom iz Worda.",
+  "should_trigger": true
+ },
+ {
+  "query": "Lektoriraj ovu kratku poruku prijateljici.",
+  "should_trigger": false
+ },
+ {
+  "query": "Provjeri metapodatke na fotografiji s godišnjeg odmora.",
+  "should_trigger": false
  }
 ]

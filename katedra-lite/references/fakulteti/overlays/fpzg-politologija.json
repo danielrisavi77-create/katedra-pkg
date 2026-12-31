@@ -1,0 +1,37 @@
+{
+  "id": "fpzg-politologija",
+  "level": "programme",
+  "match": {
+    "faculty": "fpzg",
+    "programme": "politologija"
+  },
+  "aliases": [
+    "politologija",
+    "fpzg-politologija"
+  ],
+  "rules": {
+    "studij": "politologija",
+    "struktura": {
+      "opseg": {
+        "diplomski": {
+          "rijeci": [
+            10000,
+            15000
+          ]
+        },
+        "_razina_nalaza": {
+          "diplomski": "krsenje"
+        }
+      }
+    }
+  },
+  "provenance": {
+    "default": {
+      "source": "Pravilnik o diplomskom radu na sveučilišnom diplomskom studiju Politologija FPZG-a (27. 1. 2022.), https://www.fpzg.unizg.hr/_download/repository/Pravilnk_o_diplomskom_radu_na_diplomskom_studiju_Politologija.pdf",
+      "locator": "Čl. 9. st. 2., str. 3. Politologija u pravilu 10.000–15.000 riječi.",
+      "type": "explicit",
+      "confidence": 1.0,
+      "verified_at": "2026-12-30"
+    }
+  }
+}

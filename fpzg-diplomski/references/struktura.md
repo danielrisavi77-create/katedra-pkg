@@ -1,6 +1,6 @@
 # Redoslijed dijelova rada
 
-Preuzeto iz obranjenog rada. Odstupanja od ovog redoslijeda treba obrazložiti.
+Zadani redoslijed iz jednog obranjenog rada. Priloge i popise uvrsti prema stvarnoj građi.
 
 ```
 1.  Vanjska naslovnica                         bez broja stranice
@@ -22,11 +22,12 @@ Preuzeto iz obranjenog rada. Odstupanja od ovog redoslijeda treba obrazložiti.
 
 ## Što iznenađuje
 
-**Sažetak ide na kraj, ne na početak.** U obranjenom radu Sažetak i Summary
-posljednji su dijelovi, iza priloga. Oznake su podebljano-kurziv, tekst 11 pt.
-
-**Summary na engleskom je obavezan u praksi.** Ne stoji izrijekom u obveznim
-dijelovima, ali obranjeni rad ga ima, s ključnim riječima.
+**Položaj sažetaka.** Predložak stavlja Sažetak i Summary s ključnim riječima
+na kraj (oznake podebljano-kurziv, tekst 11 pt). U dva obranjena rada iz politologije
+zabilježena su oba rasporeda. [Šimić, 2023](https://urn.nsk.hr/urn:nbn:hr:114:575847)
+ima sažetke iza literature (PDF 33–34), a [Muratović, 2025](https://urn.nsk.hr/urn:nbn:hr:114:957495)
+ispred sadržaja (PDF 5–7). Prije sastavljanja provjeri aktualne upute studija i
+mentorovu pisanu uputu. Iz izbora metode ne izvodi položaj sažetaka.
 
 **Popis prikaza ide na kraj**, ne iza sadržaja. Kad rad ima i tablice i grafikone,
 razdvajaju se u dva naslova prve razine, jer se `TOC \c` veže na identifikator

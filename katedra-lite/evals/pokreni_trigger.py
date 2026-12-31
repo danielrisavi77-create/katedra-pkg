@@ -23,6 +23,8 @@ instalirana, ne onaj u repou. Ako se razlikuju, broj vrijedi za karticu.
 from __future__ import annotations
 
 import argparse
+import hashlib
+import re
 import json
 import os
 import shutil
@@ -79,6 +81,7 @@ def prvi_skill(upit: str, timeout: int, model: str | None,
         # Alat koji je pukao nije mjerenje koje je palo (pravilo 20).
         return {"skill": None, "pozicija": None, "greska": "nema `claude` CLI-ja"}
     n = 0
+    observed_model = None
     razlog = None
     for redak in p.stdout.splitlines():
         redak = redak.strip()
@@ -95,6 +98,7 @@ def prvi_skill(upit: str, timeout: int, model: str | None,
             razlog = str(e.get("result") or e.get("api_error_status") or "")[:200]
         if e.get("type") != "assistant":
             continue
+        observed_model = e.get("message", {}).get("model") or observed_model
         for c in e.get("message", {}).get("content", []):
             if c.get("type") != "tool_use":
                 continue
@@ -103,18 +107,21 @@ def prvi_skill(upit: str, timeout: int, model: str | None,
                 return {
                     "skill": (c.get("input") or {}).get("skill"),
                     "pozicija": n,
+                    "model": observed_model,
                     "greska": None,
                 }
     return {
         "skill": None,
         "pozicija": None,
+        "model": observed_model,
         "greska": (razlog or (p.stderr or "").strip()[:200] or "nema odgovora")
-                  if p.returncode else None,
+                  if p.returncode or razlog else None,
     }
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--kartica", type=Path, help="putanja instalirane katedra-lite/SKILL.md")
     ap.add_argument("--skup", default=str(OVDJE / "trigger_evals.json"))
     ap.add_argument("--izlaz", default=str(OVDJE / "trigger_rezultat.json"))
     ap.add_argument("--radnika", type=int, default=6)
@@ -145,7 +152,21 @@ def main() -> int:
 
     mapa = a.mapa or str(OVDJE)
 
-    skup = json.loads(Path(a.skup).read_text(encoding="utf-8"))
+    if min(a.ponavljanja, a.radnika, a.timeout) < 1:
+        ap.error("broj ponavljanja, radnika i timeout moraju biti pozitivni")
+    kartica = None
+    if a.kartica:
+        raw = a.kartica.read_bytes()
+        match = re.search(r'^description:.* v(\d+\.\d+\.\d+)\.', raw.decode("utf-8"), re.M)
+        kartica = {"sha256": hashlib.sha256(raw).hexdigest(),
+                   "verzija": match.group(1) if match else None}
+    pitanja = Path(a.skup).read_bytes()
+    skup = json.loads(pitanja)
+    if not isinstance(skup, list) or not skup or not all(
+        isinstance(s, dict) and isinstance(s.get("query"), str) and s["query"].strip()
+        and isinstance(s.get("should_trigger"), bool) for s in skup
+    ):
+        ap.error("skup treba neprazan popis upita s oznakama should_trigger")
     poslovi = [(i, s) for i, s in enumerate(skup) for _ in range(a.ponavljanja)]
     with ThreadPoolExecutor(max_workers=a.radnika) as ex:
         odgovori = list(ex.map(
@@ -194,6 +215,12 @@ def main() -> int:
     ukupno = len(redci)
     nemjereno_pitanja = ukupno - izmjereno_pitanja
     izv = {
+        "kartica": kartica,
+        "skup_sha256": hashlib.sha256(pitanja).hexdigest(),
+        "model_zadan": a.model,
+        "modeli_opazeni": sorted({r["model"] for _, r in odgovori if r.get("model")}),
+        "propustene_aktivacije": sum(r["prolaz"] is False and r["ocekivano"] for r in redci),
+        "pogresne_aktivacije": sum(r["prolaz"] is False and not r["ocekivano"] for r in redci),
         "ukupno": ukupno,
         "ponavljanja": a.ponavljanja,
         "tocno": tocno,

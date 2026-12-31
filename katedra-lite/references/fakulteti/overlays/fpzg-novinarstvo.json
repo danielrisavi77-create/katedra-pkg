@@ -1,0 +1,35 @@
+{
+  "id": "fpzg-novinarstvo",
+  "level": "programme",
+  "match": {
+    "faculty": "fpzg",
+    "programme": "novinarstvo"
+  },
+  "aliases": [
+    "novinarstvo",
+    "fpzg-novinarstvo"
+  ],
+  "rules": {
+    "studij": "novinarstvo",
+    "struktura": {
+      "opseg": {
+        "diplomski": {
+          "rijeci": [
+            12000,
+            15000
+          ]
+        }
+      }
+    }
+  },
+  "provenance": {
+    "default": {
+      "source": "Lekta dist-packs/katedra-pack.json (dc6ed2be), fpzg-novinarstvo-diplomski",
+      "locator": "wordMin, wordMax",
+      "type": "derived",
+      "confidence": 0.8,
+      "verified_at": "2026-12-30",
+      "derivation": "Preuzeto iz profila za odgovarajući diplomski studij. Provjeri aktualne službene upute."
+    }
+  }
+}

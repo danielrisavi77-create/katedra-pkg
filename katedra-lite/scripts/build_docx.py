@@ -668,6 +668,8 @@ def gradi(profil: dict, meta: dict, poglavlja: list[dict], izlaz: str,
             run.font.size = Pt(naslov_pt + 2)
             pod = d.add_paragraph(
                 ("ZAVRŠNI RAD" if meta["tip"] == "zavrsni" else
+                 "DOKTORSKI RAD" if meta["tip"] == "doktorski" else
+                 "SPECIJALISTIČKI RAD" if meta["tip"] == "specijalisticki" else
                  "DIPLOMSKI RAD" if meta["tip"] == "diplomski" else
                  "SEMINARSKI RAD") if not engleska else "FINAL THESIS")
             pod.alignment = WD_ALIGN_PARAGRAPH.CENTER

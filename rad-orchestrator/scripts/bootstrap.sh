@@ -33,10 +33,14 @@ fi
 
 if [ -d "$KATEDRA_PKG/.git" ]; then
   find "$KATEDRA_PKG" -name __pycache__ -type d -prune -exec rm -rf {} + 2>/dev/null
-  git -C "$KATEDRA_PKG" pull -q --ff-only 2>/dev/null || true
+  case "$(git -C "$KATEDRA_PKG" remote get-url origin 2>/dev/null)" in
+    *'?'*|*'#'*|[hH][tT][tT][pP]*://*@*|*://*:*@*|-*)
+      echo "⛔ Ukloni vjerodajnice iz Git adrese. Koristim lokalnu kopiju." ;;
+    *) git -C "$KATEDRA_PKG" pull -q --ff-only 2>/dev/null || true ;;
+  esac
 elif [ ! -f "$KATEDRA_PKG/bin/env.sh" ]; then
   case "$KATEDRA_PKG_URL" in
-    *@github.com*) echo "⛔ KATEDRA_PKG_URL nosi vjerodajnicu u URL-u; ne koristi se (runtime.md)" ;;
+    *'?'*|*'#'*|[hH][tT][tT][pP]*://*@*|*://*:*@*|-*) echo "⛔ KATEDRA_PKG_URL nosi vjerodajnicu u URL-u; ne koristi se (runtime.md)" ;;
     *) git clone -q --depth 1 "$KATEDRA_PKG_URL" "$KATEDRA_PKG" 2>/dev/null || true ;;
   esac
 fi
