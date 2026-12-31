@@ -17,29 +17,51 @@ bin/sync.sh         clone/pull (idempotentno, --ff-only)
 VERSION             verzija paketa (semver); skillovi je ispisuju u §0
 ```
 
-## Instalacija u sesiji (radi to SKILL.md §0 skilla, ne korisnik)
+## Instalacija u sesiji
+
+Git autentikaciju postavi preko upravitelja vjerodajnica ili SSH ključa.
+Za čitanje privatnog repozitorija dovoljan je pristup `Contents: read`.
+Ako mreža nije dostupna, koristi priloženi paket ili postojeću lokalnu kopiju.
 
 ```bash
-export KATEDRA_PKG_URL="https://<token>@github.com/<user>/katedra-pkg.git"
-[ -d ~/.katedra-pkg/.git ] && git -C ~/.katedra-pkg pull -q --ff-only || git clone -q --depth 1 "$KATEDRA_PKG_URL" ~/.katedra-pkg
-. ~/.katedra-pkg/bin/env.sh      # ili: bash ~/.katedra-pkg/bin/sync.sh && . ~/.katedra-pkg/bin/env.sh
+export KATEDRA_PKG_URL="https://github.com/danielrisavi77-create/katedra-pkg.git"
+if [ -d ~/.katedra-pkg/.git ]; then
+  bash ~/.katedra-pkg/bin/sync.sh
+else
+  git clone -q --depth 1 "$KATEDRA_PKG_URL" ~/.katedra-pkg
+fi
+. ~/.katedra-pkg/bin/env.sh
 ```
 
-Svaki bash poziv u Cowork sesiji kreće iz čiste ljuske → `. ~/.katedra-pkg/bin/env.sh`
-ide na početak SVAKOG poziva koji zove skripte paketa.
+U svakoj novoj ljusci učitaj `. ~/.katedra-pkg/bin/env.sh` prije poziva skripti.
+Vjerodajnice nikada ne upisuj u URL, karticu skilla, naredbu ni dnevnik. Ako je stari
+token tako spremljen, opozovi ga, ukloni iz kartice i postavi čistu adresu naredbom
+`git -C ~/.katedra-pkg remote set-url origin https://github.com/danielrisavi77-create/katedra-pkg.git`.
 
-## Push prvi put (s tvog računala)
+## Prva objava iz lokalnog bundlea
+
+Za vlastiti privatni repozitorij zamijeni `<user>` imenom računa. Nakon kloniranja
+Git kao adresu origin već ima lokalni bundle.
 
 ```bash
 git clone katedra-pkg.bundle katedra-pkg && cd katedra-pkg
-git remote add origin git@github.com:<user>/katedra-pkg.git   # privatni repo
+git remote set-url origin 'git@github.com:<user>/katedra-pkg.git'
 git push -u origin main
 ```
 
-Za pristup iz Cowork sandboxa (nema ssh ključa): fine-grained GitHub token samo s
-`Contents: read` na ovom repou, u URL-u `https://<token>@github.com/<user>/katedra-pkg.git`.
-Token upisuješ jednom u SKILL.md katedra-lite §0.0 (varijabla `KATEDRA_PKG_URL`).
-Ako egress sandboxa blokira github.com, `sync.sh` to kaže i skill radi iz synced kopije.
+## Mjerenje usmjeravanja
+
+`python3 katedra-lite/scripts/tests/test_trigger.py` provjerava način mjerenja bez modela.
+Za mjerenje na instaliranoj kartici koristi ovlašteni Claude CLI i izdvojenu radnu mapu.
+Ovaj primjer koristi karticu instaliranu u repozitoriju.
+
+```bash
+python3 katedra-lite/evals/pokreni_trigger.py --ponavljanja 3 --radnika 3 \
+  --kartica .claude/skills/katedra-lite/SKILL.md --izlaz /tmp/trigger.json
+```
+
+Izvještaj bilježi sažetak kartice i skupa pitanja, opažene modele te odvojene brojeve
+propuštenih i pogrešnih aktivacija. Stari rezultat za 24 upita ostaje povijesni zapis.
 
 ## Verzioniranje
 

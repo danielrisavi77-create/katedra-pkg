@@ -12,6 +12,7 @@ briše na kraju. Endpoints:
 from __future__ import annotations
 
 import json
+import logging
 import os
 import re
 import shutil
@@ -31,7 +32,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PKG = os.environ.get("KATEDRA_PKG_HOME", os.path.abspath(os.path.join(HERE, "..")))
 SCRIPTS = os.path.join(PKG, "katedra-lite", "scripts")
 sys.path.insert(0, HERE)
-from gate_mapping import map_gate  # noqa: E402
+from gate_mapping import CONTRACT, map_gate  # noqa: E402
 from manuscript_to_katedra import write_katedra  # noqa: E402
 from claims_bridge import ingest_claims  # noqa: E402
 
@@ -43,28 +44,20 @@ WORKERS = int(os.environ.get("KATEDRA_VERIFIER_WORKERS", "2"))
 GATE_PHASE_FOR_AGENT = {"intake": "plan", "sources": "plan", "structure": "plan", "planning": "plan",
                         "writing": "pisanje", "citation": "pisanje", "review": "audit", "export": "predaja"}
 
-# Koraci forme: Lektin posao (PRODUCT_CONSTITUTION §1, Katedra CLAUDE.md "no competing DOCX validator").
-# Ostaju u Cowork paketu, u servisu se NE POKREĆU: gate.py --iskljuci (kvar 152). Isporučena
-# inačica ih je slala kroz --dopusti-preskok, koji oprašta samo korak kojemu FALI ULAZ — s
-# izgrađenim rad.docx forma se vrtjela, `literatura` je pukla i audit/predaja su bili `failed`.
-ISKLJUCENI_KORACI = {
-    "revizije": "ulaz je rukopis iz appa, ne Word datoteka s praćenim izmjenama",
-    "pravila": "forma: Lekta", "odlomci": "forma: Lekta", "fusnote": "forma: Lekta",
-    "literatura": "forma: Lekta", "prikazi": "forma: Lekta", "metapodaci": "forma: Lekta",
-    "motor": "rad-audit A-G miješa formu i sadržaj; v1 izlaže samo faze B i C kroz engine.py",
-    "motor_audit": "rad-audit A-G miješa formu i sadržaj; v1 izlaže samo faze B i C kroz engine.py",
-    # privremeni projekt nema snimki: diff_versions.py bez dvije verzije izlazi s kodom 2 (izmjereno, predaja pukao=1)
-    "izmjene": "privremeni projekt nema ranijih snimki; povijest verzija vodi app",
-}
-# Koraci kojima nedostaje ULAZ, pa smiju ostati nepokrenuti (gate.py --dopusti-preskok). Od v1 prazno:
-# `evidence` dobiva ulaz iz claims_bridge (AgentResultV1.claims → claims.jsonl + evidence.jsonl).
-# Zahtjev BEZ claims ostavlja korak preskočenim i on blokira — to je nalaz o zahtjevu, ne o servisu.
-DOPUSTENI_PRESKOCI: dict[str, str] = {}
+ISKLJUCENI_KORACI = CONTRACT["excluded"]
 
 app = FastAPI(title="katedra-verifier", version="0.1.0")
 _pool = ThreadPoolExecutor(max_workers=WORKERS)
 _jobs: dict[str, dict[str, Any]] = {}
 _lock = threading.Lock()
+MAX_JOBS = 64
+RESULT_TTL_SECONDS = 900
+
+
+def _expire_result(job_id: str) -> None:
+    with _lock:
+        _jobs.pop(job_id, None)
+
 
 
 class VerifyRequest(BaseModel):
@@ -151,11 +144,11 @@ def _set_stanje(root: str, *postavke: str) -> None:
 
 
 def _neuspjeh(faza: str, poruka: str, conv: dict[str, Any] | None, docx_err: str | None, kod: int | None = None,
-              ledger: dict[str, Any] | None = None) -> dict[str, Any]:
+              ledger: dict[str, Any] | None = None, step: str = "build_docx") -> dict[str, Any]:
     """Rezultat kad verifikator NIJE proveo gate: failed, nikad verified (pravilo 20 paketa)."""
     return {"status": "failed",
-            "issues": [{"code": "verifier_error", "step": "build_docx", "blocking": True, "message": poruka[:300]}],
-            "gate": {"faza": faza, "prolaz": False, "koraci": [], "sazetak": {}}, "gateExitCode": kod,
+            "issues": [{"code": "verifier_error", "step": step, "blocking": True, "message": poruka[:300]}],
+            "gate": {"faza": faza, "prolaz": False, "koraci": [], "sazetak": {}}, **({"gateExitCode": kod} if kod is not None else {}),
             "conversion": {"poglavlja": len(conv["poglavlja"]) if conv else 0, "profil": conv["profil"] if conv else None,
                            "docxError": docx_err, "ledger": ledger}}
 
@@ -171,6 +164,18 @@ def _build_docx(root: str, manuscript: dict[str, Any], out: str) -> None:
     r = _run(cmd, root)
     if r.returncode != 0 or not os.path.exists(out):
         raise RuntimeError(f"build_docx.py pao ({r.returncode}): {r.stdout[-600:]} {r.stderr[-600:]}")
+
+
+def _cleanup(root: str) -> None:
+    for _ in range(2):
+        try:
+            shutil.rmtree(root)
+            return
+        except FileNotFoundError:
+            return
+        except OSError:
+            continue
+    logging.getLogger(__name__).error("katedra_temp_cleanup_failed")
 
 
 def _verify_job(req: VerifyRequest) -> dict[str, Any]:
@@ -190,15 +195,15 @@ def _verify_job(req: VerifyRequest) -> dict[str, Any]:
         # claims iz appa → claims.jsonl + evidence.jsonl (ulaz strict evidence gatea); pad se prijavljuje, ne skriva
         try:
             ledger = ingest_claims(req.agentResult, root, SCRIPTS, section_hint=req.sectionId)
-        except Exception as e:
-            ledger = {"error": str(e)[:300]}
+        except Exception:
+            return _neuspjeh(faza, "Neuspješan prijenos dokaza.", conv, None, step="evidence")
         rad = os.path.join(root, "rad.docx")
         docx_err = None
         if faza != "plan":
             try:
                 _build_docx(root, req.manuscript, rad)
-            except Exception as e:
-                docx_err = str(e)
+            except Exception:
+                docx_err = "Neuspješna izrada dokumenta."
             if docx_err:
                 # Bez dokumenta koraci nad rad.docx se preskaču, a u fazi pisanje su savjetni — rezultat
                 # je bio `verified` uz 5 od 9 preskočenih koraka (izmjereno). Verifikator koji nije
@@ -209,38 +214,36 @@ def _verify_job(req: VerifyRequest) -> dict[str, Any]:
         gate_json = os.path.join(root, ".katedra", "gate.json")
         base = [sys.executable, os.path.join(SCRIPTS, "gate.py"), "--faza", faza, "--project-root", root,
                 "--rad", rad, "--profil", os.path.join(root, ".katedra", "resolved_profile.json"), "--json", gate_json]
-        iskljuci, preskoci = dict(ISKLJUCENI_KORACI), dict(DOPUSTENI_PRESKOCI)
-        for _ in range(3):  # gate odbija imena kojih u fazi nema; makni ih i ponovi
-            cmd = list(base)
-            for korak, razlog in iskljuci.items():
-                cmd += ["--iskljuci", f"{korak}={razlog}"]
-            for korak, razlog in preskoci.items():
-                cmd += ["--dopusti-preskok", f"{korak}={razlog}"]
-            r = _run(cmd, root)
-            m = re.search(r"imenuje korake kojih u fazi nema: ([^\n]+)", (r.stdout or "") + (r.stderr or ""))
-            if not m:
-                break
-            for k in m.group(1).split(","):
-                iskljuci.pop(k.strip(), None)
-                preskoci.pop(k.strip(), None)
-        if not os.path.exists(gate_json):
-            return {"status": "failed", "issues": [{"code": "verifier_error", "step": "gate", "blocking": True,
-                                                    "message": f"gate.py nije zapisao izvještaj (izlaz {r.returncode}): {(r.stderr or r.stdout)[-300:]}"}],
-                    "gate": {"faza": faza, "prolaz": False, "koraci": [], "sazetak": {}}, "gateExitCode": r.returncode,
-                    "conversion": {"poglavlja": len(conv["poglavlja"]), "profil": conv["profil"], "docxError": docx_err, "ledger": ledger}}
-        gate = json.load(open(gate_json, encoding="utf-8"))
-        result = map_gate(gate, attempt=req.attempt)
+        for step in CONTRACT["phases"][faza]:
+            if step in ISKLJUCENI_KORACI:
+                base += ["--iskljuci", f"{step}={ISKLJUCENI_KORACI[step]}"]
+        r = _run(base, root)
+        try:
+            with open(gate_json, encoding="utf-8") as report:
+                gate = json.load(report)
+        except (OSError, ValueError):
+            gate = {}
+        result = map_gate(gate, attempt=req.attempt, phase=faza, exit_code=r.returncode)
         result["gateExitCode"] = r.returncode
         result["conversion"] = {"poglavlja": len(conv["poglavlja"]), "profil": conv["profil"], "docxError": docx_err, "ledger": ledger}
         return result
     finally:
-        shutil.rmtree(root, ignore_errors=True)
+        _cleanup(root)
 
 
 @app.get("/v1/health")
 def health() -> dict[str, Any]:
     ok = os.path.exists(os.path.join(SCRIPTS, "gate.py"))
     return {"ok": ok, "pkg": PKG, "workers": WORKERS}
+
+
+def _safe_verify(req: VerifyRequest) -> dict[str, Any]:
+    try:
+        return _verify_job(req)
+    except Exception:
+        # Podproces može u iznimci nositi odlomak rada. Nikad ga ne spremamo u rezultat.
+        phase = req.phase or GATE_PHASE_FOR_AGENT.get(req.agent, "pisanje")
+        return _neuspjeh(phase, "Provjera nije dovršena.", None, None, step="gate")
 
 
 @app.post("/v1/verify")
@@ -250,23 +253,28 @@ def verify(req: VerifyRequest, response: Response, wait: int = Query(default=0),
     if len(json.dumps(req.manuscript)) > MAX_BYTES:
         raise HTTPException(status_code=413, detail="rukopis prevelik")
     if wait:
-        return {"jobId": None, "status": "done", "result": _verify_job(req)}
+        return {"jobId": None, "status": "done", "result": _safe_verify(req)}
     job_id = str(uuid.uuid4())
     with _lock:
+        if len(_jobs) >= MAX_JOBS:
+            raise HTTPException(status_code=503, detail="red provjera je pun")
         _jobs[job_id] = {"status": "queued", "runId": req.runId, "stepId": req.stepId}
 
     def go() -> None:
         with _lock:
             _jobs[job_id]["status"] = "running"
-        try:
-            res = _verify_job(req)
-            with _lock:
-                _jobs[job_id].update(status="done", result=res)
-        except Exception as e:
-            with _lock:
-                _jobs[job_id].update(status="done", result={"status": "failed", "issues": [{"code": "verifier_error", "message": str(e)[:300], "blocking": True}]})
+        res = _safe_verify(req)
+        with _lock:
+            _jobs[job_id].update(status="done", result=res)
+        timer = threading.Timer(RESULT_TTL_SECONDS, _expire_result, args=(job_id,))
+        timer.daemon = True
+        timer.start()
 
-    _pool.submit(go)
+    try:
+        _pool.submit(go)
+    except RuntimeError:
+        _expire_result(job_id)
+        raise HTTPException(status_code=503, detail="provjera je nedostupna") from None
     response.status_code = 202
     return {"jobId": job_id, "status": "queued"}
 
@@ -289,12 +297,17 @@ class BuildRequest(BaseModel):
 @app.post("/v1/build")
 def build(req: BuildRequest, x_katedra_worker_token: str | None = Header(default=None)) -> Response:
     _auth(x_katedra_worker_token)
+    if len(json.dumps(req.manuscript)) > MAX_BYTES:
+        raise HTTPException(status_code=413, detail="rukopis prevelik")
     root = tempfile.mkdtemp(prefix="katedra-build-")
     try:
         write_katedra(req.manuscript, root, req.profile, SCRIPTS)
         out = os.path.join(root, "rad.docx")
         _build_docx(root, req.manuscript, out)
-        data = open(out, "rb").read()
+        with open(out, "rb") as document:
+            data = document.read()
+    except Exception:
+        raise HTTPException(status_code=500, detail="Neuspješna izrada dokumenta.") from None
     finally:
-        shutil.rmtree(root, ignore_errors=True)
+        _cleanup(root)
     return Response(content=data, media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document")

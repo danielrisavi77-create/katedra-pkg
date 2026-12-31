@@ -144,6 +144,8 @@ Korisnik piše ${tip} rad na temu "${config.tema}". FAZA: PLAN (katedra-lite mod
    Brojevi potpoglavlja X.Y, stranice po potpoglavlju realne za ${tip} rad. Izvan ograde: teza,
    istraživačko pitanje, vremenska linija do roka iz stanje.json, popis literature (samo izvori koje si
    stvarno našao web-pretragom, s URL-om; bez izmišljanja), otvorena polja (mentor, kolegij...) kao "za nadopuniti".
+   Spremi istu bibliografiju u ./literatura.md i pokreni python3 ${S}/verify_sources.py ./literatura.md --json ${K}/izvori.json
+   U tablicu Izvori stavi isključivo odgovarajuće source_id iz tog izvještaja, odvojene točkom sa zarezom.
 4. python3 ${S}/plan_state.py init --teza "<teza iz plan.md>" --budzet <zbroj stranica>
    python3 ${S}/plan_state.py import ./plan.md
    python3 ${S}/plan_state.py status      — provjeri da su uvezena TVOJA poglavlja rada, ne sekcije dokumenta; ako nisu, popravi ogradu/tablicu i ponovi import s --force.
@@ -169,6 +171,8 @@ Korisnik piše ${tip} rad na temu "${config.tema}". FAZA: PISANJE (katedra-lite 
 4. Ako su sva potpoglavlja već "napisano" a postoje ODLUKE AUTORA ili kontekst povratka: ovo je REVIZIJA — uredi postojeće .md (Edit) prema odlukama (teza/okvir/definicije/imena/stranice), ne piši ispočetka, i ponovno pokreni check_ai_style nad izmijenjenim datotekama.
    Inače, za SVAKO potpoglavlje iz plana koje nije napisano: napiši stvaran akademski tekst na hrvatskom u odgovarajuću
    datoteku ${K}/poglavlja/NN-slug.md (Write/Edit), prema opsegu stranica iz plana (~300 riječi/stranica).
+   Prije svakog poglavlja ponovi python3 ${S}/source_preflight.py --kat ${K}. Kod različit od 0 prekida pisanje.
+   Koristi samo sourceIds dopuštene za to potpoglavlje i njihove evidenceIds iz source_preflight.json. Pročitaj ulomke u evidence.jsonl i provjeri potkrepljuju li tvrdnju.
    Citati autor-godina samo za izvore iz plan.md; tvrdnja bez izvora → [TREBA IZVOR]. Nikakav placeholder tekst.
    Nakon svakog: python3 ${S}/plan_state.py mark <X.Y> --status napisano --rijeci <broj riječi>
 5. Sastavi docx: python3 ${S}/build_docx.py ${profilFlag} --tip ${tip} --tema "${config.tema}" --plan ${K}/plan.json --rukopis --out ./rad.docx
@@ -430,6 +434,24 @@ while (idx < FAZA_REDOSLIJED.length && iteracija < MAX_UKUPNO_ITERACIJA) {
   const naziv = FAZA_NAZIV[faza]
   phase(naziv)
   log(`▶️ ${naziv} (posjet #${posjeceno[faza]})${kontekstPovratka ? ' — nakon povratka' : ''}`)
+
+  if (faza === 'pisanje' && !RAD_DOCX_ULAZ) {
+    const preflight = await agent(
+      `${OKVIR}
+Pripremi samo izvore. Ne piši rukopis i ne mijenjaj odobreni plan. Uđi u ${PROJECT_ROOT}.
+Provjeri plan.json, izvori.json iz verify_sources.py i evidence.jsonl u ${K}. Pročitaj references/pisanje_dokazi.md.
+Za planirane izvore kojima nedostaje građa pronađi javni tekst ili koristi postojeću lokalnu datoteku u projektu.
+Pokreni python3 ${S}/evidence_ingest.py <datoteka> --source-id <ID> --source-verification ${K}/izvori.json --out ${K}/evidence.jsonl.
+Zatim obvezno pokreni python3 ${S}/source_preflight.py --kat ${K} i vrati stvarni izlazni kod, ready i blocked iz ispisa.
+Ako poziv ne uspije ili se ne može izvršiti, vrati ready=false. Ne upisuj potvrde ručno.`,
+      { label: 'Provjera izvora prije pisanja', phase: naziv, schema: {
+        type: 'object', properties: { ready: { type: 'boolean' }, blocked: { type: 'integer' }, exitCode: { type: 'integer' } },
+        required: ['ready','blocked','exitCode'],
+      }, agentType: 'general-purpose', effort: 'medium' })
+    if (!preflight || preflight.exitCode !== 0 || preflight.ready !== true || preflight.blocked !== 0) {
+      return zavrsi('izvori_blokirani', { faza, pregled: K + '/source_preflight.json' })
+    }
+  }
 
   let r
   if (faza === 'audit') {

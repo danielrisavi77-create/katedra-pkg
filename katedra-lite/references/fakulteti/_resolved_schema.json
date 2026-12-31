@@ -38,7 +38,7 @@
         "enum": [
           "esej", "seminarski",
           "zavrsni",
-          "diplomski"
+          "diplomski", "specijalisticki", "doktorski"
         ]
       },
       "uniqueItems": true,

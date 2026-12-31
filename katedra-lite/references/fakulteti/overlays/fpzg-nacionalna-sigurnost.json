@@ -1,0 +1,36 @@
+{
+  "id": "fpzg-nacionalna-sigurnost",
+  "level": "programme",
+  "match": {
+    "faculty": "fpzg",
+    "programme": "nacionalna-sigurnost"
+  },
+  "aliases": [
+    "nacionalna sigurnost",
+    "fpzg-nacionalna-sigurnost",
+    "nacionalna-sigurnost"
+  ],
+  "rules": {
+    "studij": "nacionalna sigurnost",
+    "struktura": {
+      "opseg": {
+        "diplomski": {
+          "rijeci": [
+            10000,
+            12000
+          ]
+        }
+      }
+    }
+  },
+  "provenance": {
+    "default": {
+      "source": "Lekta dist-packs/katedra-pack.json (dc6ed2be), fpzg-nacionalna-sigurnost-diplomski",
+      "locator": "wordMin, wordMax",
+      "type": "derived",
+      "confidence": 0.8,
+      "verified_at": "2026-12-30",
+      "derivation": "Preuzeto iz profila za odgovarajući diplomski studij. Provjeri aktualne službene upute."
+    }
+  }
+}

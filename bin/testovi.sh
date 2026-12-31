@@ -100,6 +100,7 @@ pokreni "katedra-lite: bound review receipt" \
 pokreni "katedra-lite: bound review gate" \
   python3 "$KORIJEN/katedra-lite/scripts/tests/test_gate_bound_review.py"
 pokreni "katedra-lite: indeks zamki" python3 "$KORIJEN/katedra-lite/scripts/tests/test_indeks.py"
+pokreni "paket: sinkronizacija" bash "$KORIJEN/bin/test_sync.sh"
 pokreni "katedra-lite: mjerilo usmjeravanja" python3 "$KORIJEN/katedra-lite/scripts/tests/test_trigger.py"
 pokreni "katedra-lite: thin-router contract" python3 "$KORIJEN/katedra-lite/scripts/tests/test_router_contract.py"
 pokreni "katedra-lite: pretraga ranijih verzija" python3 "$KORIJEN/katedra-lite/scripts/tests/test_drift.py"
@@ -111,6 +112,38 @@ pokreni "katedra-lite: učenje 19. 12. 2026. (VMMK Knin, SHEIN)" python3 "$KORIJ
 # Kvar 32: registry je bio stale od v1.9.3 i nitko nije primijetio, jer --check nije
 # bio u suiti. Zakrpa profila bez ponovne admisije od sada je crvena skupina.
 pokreni "katedra-lite: registar fakulteta" python3 "$KORIJEN/katedra-lite/scripts/profile_registry.py" --check
+pokreni "katedra-lite: FPZG programi" python3 "$KORIJEN/katedra-lite/scripts/tests/test_fpzg_programi.py"
+pokreni "katedra-lite: izvori i semantička provjera rukopisa" \
+  python3 -m pytest -q -p no:cacheprovider \
+    "$KORIJEN/katedra-lite/scripts/tests/test_source_preflight.py" \
+    "$KORIJEN/katedra-lite/scripts/tests/test_corroborate_catalogs.py" \
+    "$KORIJEN/katedra-lite/scripts/tests/test_book_editions.py" \
+    "$KORIJEN/katedra-lite/scripts/tests/test_discover_croatian.py" \
+    "$KORIJEN/katedra-lite/scripts/tests/test_reconcile_references.py" \
+    "$KORIJEN/katedra-lite/scripts/tests/test_oa_documents.py" \
+    "$KORIJEN/katedra-lite/scripts/tests/test_catalog_links.py" \
+    "$KORIJEN/katedra-lite/scripts/tests/test_public_pdfs.py" \
+    "$KORIJEN/katedra-lite/scripts/tests/test_corroborate_doi.py" \
+    "$KORIJEN/katedra-lite/scripts/tests/test_discover_crossref.py" \
+    "$KORIJEN/katedra-lite/scripts/tests/test_discover_local.py" \
+    "$KORIJEN/katedra-lite/scripts/tests/test_discover_openalex.py" \
+    "$KORIJEN/katedra-lite/scripts/tests/test_literature_discovery.py" \
+    "$KORIJEN/katedra-lite/scripts/tests/test_edition_records.py" \
+    "$KORIJEN/katedra-lite/scripts/tests/test_catalog_identity.py" \
+    "$KORIJEN/katedra-lite/scripts/tests/test_document_identity.py" \
+    "$KORIJEN/katedra-lite/scripts/tests/test_fpzg_manuscript.py" \
+    "$KORIJEN/katedra-lite/scripts/tests/test_discover_nsk.py" \
+    "$KORIJEN/katedra-lite/scripts/tests/test_hrcak_credit.py" \
+    "$KORIJEN/katedra-lite/scripts/tests/test_reference_resolution.py" \
+    "$KORIJEN/katedra-lite/scripts/tests/test_scan_ocr.py" \
+    "$KORIJEN/katedra-lite/scripts/tests/test_numeric_context.py" \
+    "$KORIJEN/katedra-lite/scripts/tests/test_paraphrase_review.py" \
+    "$KORIJEN/katedra-lite/scripts/tests/test_open_fulltext.py" \
+    "$KORIJEN/katedra-lite/scripts/tests/test_manuscript_audit.py" \
+    "$KORIJEN/katedra-lite/scripts/tests/test_reviewed_source.py" \
+    "$KORIJEN/katedra-lite/scripts/tests/test_semantic_triage.py" \
+    "$KORIJEN/katedra-lite/scripts/tests/test_passage_audit.py"
+pokreni "katedra-lite: oznake stranica PDF-a" python3 "$KORIJEN/katedra-lite/scripts/tests/test_pdf_labels.py"
 # Kvar 149: tri .diff datoteke iz cloud sesije (1. 9.) bile su u paketu i u svakoj
 # gradnji kartica; nitko ih nije vidio jer ih ništa ne traži. Ostatak zakrpe među
 # praćenim datotekama je crvena skupina koja ga imenuje.

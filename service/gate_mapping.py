@@ -12,7 +12,11 @@ i očišćen od redaka koji izgledaju kao citat iz rada (duži od 120 znakova).
 """
 from __future__ import annotations
 
+import json
+from pathlib import Path
 from typing import Any
+
+CONTRACT = json.loads(Path(__file__).with_name("gate-contract.json").read_text(encoding="utf-8"))
 
 MAX_ATTEMPTS = 3
 
@@ -29,9 +33,54 @@ def _kratko(izlaz: Any, limit: int = 240) -> str:
     return " · ".join(picked)[:limit]
 
 
-def map_gate(gate: dict[str, Any], attempt: int = 1) -> dict[str, Any]:
-    koraci = gate.get("koraci") or gate.get("rezultati") or []
-    saz = gate.get("sazetak") or {}
+def _valid(gate: Any, phase: str, exit_code: int | None) -> bool:
+    if (not isinstance(gate, dict) or type(gate.get("schemaVersion")) is not int
+            or gate["schemaVersion"] != CONTRACT["schemaVersion"] or gate.get("faza") != phase):
+        return False
+    expected = CONTRACT["phases"].get(phase)
+    steps, summary = gate.get("koraci"), gate.get("sazetak")
+    if not expected or not isinstance(steps, list) or not isinstance(summary, dict) or len(steps) != len(expected):
+        return False
+    counts = dict.fromkeys(("ok", "nalaz", "preskoceno", "pukao"), 0)
+    failed, skipped, excluded, na = [], [], {}, []
+    for (name, blocking), step in zip(expected.items(), steps):
+        if (not isinstance(step, dict) or step.get("korak") != name or step.get("blokira") is not blocking
+                or not isinstance(step.get("naziv"), str) or not step["naziv"].strip()):
+            return False
+        state = step.get("stanje")
+        if name in CONTRACT["excluded"]:
+            if state != "iskljuceno" or not step.get("razlog"):
+                return False
+            excluded[name] = step["razlog"]
+        elif state == "neprimjenjivo":
+            na.append(name)
+        elif isinstance(state, str) and state in counts:
+            counts[state] += 1
+            if blocking and state == "preskoceno":
+                skipped.append(name)
+            if blocking and state in ("nalaz", "pukao"):
+                failed.append(name)
+        else:
+            return False
+    # I kad su sve provjere označene neprimjenjivima, za pozitivan ishod
+    # mora postojati barem jedna uspješno izvršena obvezna provjera.
+    if not (failed or skipped or any(s["blokira"] and s["stanje"] == "ok" for s in steps)):
+        return False
+    checks = {"blokira": failed, "nepokrenuto": skipped, "iskljuceno": excluded,
+              "neprimjenjivo": na, "preskok_dopusten": {}}
+    return (all(type(summary.get(k)) is int and summary[k] == v for k, v in counts.items())
+            and all(summary.get(k) == v for k, v in checks.items())
+            and (exit_code is None or exit_code == int(bool(failed or skipped))))
+
+
+def map_gate(gate: dict[str, Any], attempt: int = 1, *, phase: str | None = None,
+             exit_code: int | None = None) -> dict[str, Any]:
+    phase = phase or (gate.get("faza") if isinstance(gate, dict) else None)
+    if not isinstance(phase, str) or not _valid(gate, phase, exit_code):
+        return {"status": "failed", "issues": [{"code": "verifier_error", "step": "gate",
+                "blocking": True, "message": "Izvještaj provjere je nepotpun ili nedosljedan."}],
+                "gate": {"faza": phase, "prolaz": False, "koraci": [], "sazetak": {}}}
+    koraci, saz = gate["koraci"], gate["sazetak"]
     issues: list[dict[str, Any]] = []
     for k in koraci:
         st = k.get("stanje")
@@ -45,7 +94,7 @@ def map_gate(gate: dict[str, Any], attempt: int = 1) -> dict[str, Any]:
             "code": code,
             "step": k.get("korak"),
             "message": f"{k.get('naziv')}: {_kratko(k.get('izlaz') or k.get('razlog') or k.get('greska'))}".strip(": "),
-            "blocking": bool(k.get("blokira")) and st != "iskljuceno" and not (st == "preskoceno" and allowed),
+            "blocking": bool(k.get("blokira")) and st not in ("iskljuceno", "neprimjenjivo") and not (st == "preskoceno" and allowed),
         })
     blocking_findings = [k for k in koraci if k.get("blokira") and k.get("stanje") == "nalaz"]
     blocking_failed = [k for k in koraci if k.get("blokira") and k.get("stanje") == "pukao"]
@@ -63,7 +112,7 @@ def map_gate(gate: dict[str, Any], attempt: int = 1) -> dict[str, Any]:
         "status": status,
         "issues": issues,
         "gate": {
-            "faza": gate.get("faza"),
+            "schemaVersion": gate["schemaVersion"], "faza": gate.get("faza"),
             "prolaz": status == "verified",
             "koraci": [{"korak": k.get("korak"), "naziv": k.get("naziv"), "stanje": k.get("stanje"), "blokira": bool(k.get("blokira"))} for k in koraci],
             "sazetak": {kk: saz.get(kk) for kk in ("ok", "nalaz", "preskoceno", "pukao", "blokira", "nepokrenuto", "iskljuceno")},

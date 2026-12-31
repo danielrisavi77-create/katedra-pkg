@@ -75,7 +75,7 @@ PRAVILA = [
          uzorak=r"\bda\s+li\b",
          poruka="u hrvatskom standardu upitna čestica je „je li”, ne „da li”"),
     dict(id="da_prezent", stanje=LOSE,
-         uzorak=rf"\b({MODALNI})\s+da\s+(?:se\s+)?\w+",
+         uzorak=rf"\b({MODALNI})\s+da\s+(?!bi(?:h|smo|ste)?\b)(?:se\s+)?\w+",
          poruka="uz modalni glagol ide infinitiv, ne „da + prezent” "
                 "(„treba napraviti”, ne „treba da se napravi”)"),
     dict(id="obzirom", stanje=LOSE,

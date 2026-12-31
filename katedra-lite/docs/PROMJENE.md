@@ -1,4 +1,4 @@
-# v2.4.7 — učenje sa seminarskog rada (Libertas, 10. 11. 2026.; spojeno nakon v2.4.6)
+# v2.4.8 — učenje sa seminarskog rada (Libertas, 10. 11. 2026.; spojeno nakon v2.4.7)
 
 Rad je sastavljen iz PDF-a („Microsoft Print to PDF", tekstni sloj bez č/ć/đ) u Word sa živim sadržajem po profilu `libertas.json`. Tri nalaza izmjerena na tom radu i četvrti iz live trigger evala na PR-u #73; ograde u `bin/testovi.sh`.
 
@@ -6,6 +6,15 @@ Rad je sastavljen iz PDF-a („Microsoft Print to PDF", tekstni sloj bez č/ć/�
 * **rad-docx kvar 31 — numerirani „9. POPIS TABLICA" brojao se kao tijelo.** Lažna blokirajuća greška `[1, 2, 1, 2]` na urednom radu. Na stvarnom radu `❌ GREŠKE (1)` → `✅ nijedna greška`; negativna kontrola (popis kraći od tijela) i dalje pada.
 * **rad-docx kvar 32 — prored iz stila.** Provjera je čitala samo izravni format odlomka: 1,5 u stilu Normal javljen je kao „nije zadan", a 1,0 u stilu prolazio je tiho. Sada lanac odlomak → stil → bazni stil → docDefaults. Ograda `test_provjeri_predaju_popis.py`, baseline 2/6 → 6/6; recenzija PR-a #73 dodala je tri testa (statični sadržaj, lanac baznih stilova), 9/9.
 * **Kvar 187 (katedra-lite) — okidanje za skraćivanje opsega.** Upit „79 stranica, a smije 50" okidao je 0/3 u live evalu (na `main` 0,33). Opis kartice sada imenuje skraćivanje rada na dopušteni broj stranica; ograda je novo sidro u R71.
+
+# v2.4.7 — provjere i usklađivanje s Lektom
+
+* Instalacija koristi Gitove vjerodajnice izvan URL-a i kartica. Sinkronizacija odbija adresu s ugrađenom vjerodajnicom.
+* Provjera predaje odbija nepotpune izvještaje. Web i servis dijele popis očekivanih koraka.
+* Profil za provjeru rada zadržava izvornu oznaku citatnog stila i jednostrane granice opsega.
+* Za FPZG se rasponi razrješavaju prema studiju. Politologija koristi čl. 9. Pravilnika iz 2022. Raspon od 10.000 do 15.000 riječi uključuje rad s 13.000 riječi.
+* Mjerenje usmjeravanja ima četiri nova upita, bilježi verziju kartice i model te odvaja propuštene od pogrešnih aktivacija.
+
 
 # v2.4.6 — učenje sa seminara VMMK Knin (SHEIN, Marketing i poslovna komunikacija, 19. 12. 2026.)
 

@@ -35,7 +35,7 @@ if HERE not in sys.path:
 from context import NesigurnaPutanja, atomic_write_json, resolve_state_dir  # noqa: E402
 from perspective_map import BIG_WORKS, evaluate_map, load_map  # noqa: E402
 from plan_gate import (  # noqa: E402
-    OTISAK_KLJUC, STANJE_NEISPRAVNO, STANJE_NEPOZNAT_TIP, TIPOVI_RADA,
+    BIG_WORKS, OTISAK_KLJUC, STANJE_NEISPRAVNO, STANJE_NEPOZNAT_TIP, TIPOVI_RADA,
     approval_hash, approval_is_valid, evaluate_plan_gate, izvori_planirani,
     je_sadrzajno, state_plan_approved, work_type_status,
 )
@@ -651,7 +651,7 @@ def cmd_next(a, kat):
 
     p, s = sljedeci
     if not odobrenje_ok:
-        if tip in ("zavrsni", "diplomski"):
+        if tip in BIG_WORKS:
             print(f"⚠️  ZABRANA PISANJA: {tip} rad, a plan nema važeće odobrenje.")
             print("   Prvo odobrenje korisnika, pa: python3 <KATEDRA_SKILL>/scripts/plan_state.py odobri\n")
         else:

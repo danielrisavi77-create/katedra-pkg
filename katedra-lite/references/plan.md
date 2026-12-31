@@ -142,6 +142,48 @@ python3 <KATEDRA_SKILL>/scripts/perspective_map.py validate --work-type diplomsk
 perspective mapa PLAN GATE blokira uvoz strukture. Seminarski/esej mogu koristiti mapu,
 ali dvije perspektive nisu obavezni preduvjet.
 
+### Provjeri odgovara li metoda na isto pitanje
+
+Prije odobrenja sažmi u jednoj rečenici što se proučava, što se uspoređuje,
+koji dokaz razlikuje moguća objašnjenja i dokle zaključak vrijedi. Usporedi
+tu rečenicu s naslovom i istraživačkim pitanjem. Ako se predmet promijenio,
+ispravi plan prije pisanja. Ako postoje dva moguća tumačenja koja mijenjaju
+metodu, iznesi ih pri postojećem odobravanju plana.
+
+- **Ekonomija.** Odredi tok ili stanje, jedinicu, nazivnik i razdoblje. Priljev
+  stranog kapitala i bruto ulaganje u fiksni kapital mjere različite pojave.
+  Ako pitanje traži usporedbu zemalja, prije pisanja provjeri možeš li za
+  svaku zemlju popuniti isti redak tablice (pokazatelj, nazivnik, godina,
+  ostvarenje ili cilj, izvor). Primjerice, udio obnovljivih izvora u proizvodnji
+  struje u Austriji 2018. i njihov udio u ukupnoj potrošnji energije u Finskoj
+  2020. ne dopuštaju rangiranje. Za obje zemlje možeš uzeti udio u bruto
+  konačnoj potrošnji energije za 2020. iz [Eurostata](https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nrg_ind_ren?lang=EN&geo=AT&geo=FI&time=2020&nrg_bal=REN&unit=PC).
+  Taj udio opisuje sastav potrošnje. Za zaključak o energetskoj učinkovitosti
+  odaberi mjeru potrošnje po jedinici učinka. Ako nema usporedivih podataka,
+  planiraj odvojene opise slučajeva i izostavi poredak.
+- **Tehnika.** Poveži referentno stanje, promijenjeni parametar, kontrolne
+  uvjete i kriterij usporedbe. Odvoji proračun, simulaciju i mjerenje. Bez
+  mjernih zapisa opiši kako će se provjeriti model i ostavi rezultat otvorenim.
+  Kod materijala provjeri oznaku ili izmjereni sastav, početno stanje,
+  režim obrade i način ispitivanja. Ako se razlikuju materijal i obrada,
+  razlika u rezultatu ne može se pripisati samo obradi.
+  Pri kalibraciji označi pokuse kojima se procjenjuje parametar i pokuse
+  koji ostaju za neovisnu provjeru. Ako neovisnih podataka nema, opiši
+  slaganje na kalibracijskom skupu. Provjeri je li koeficijent udio omeđen
+  jedinicom ili efektivni faktor koji uključuje dodatne izvore energije.
+- **Medicina.** Provjeri jesu li populacija, intervencija, usporedna skupina,
+  ishod i trajanje praćenja usporedivi. Razluči korist i štetu te godinu
+  primjene smjernice i godinu objave dokaza. Usporedi identifikator studije,
+  centre, razdoblje uključivanja i veličinu uzorka. Više objava iste kohorte
+  ne broji kao neovisne uzorke. Razlikuj stopu po ciklusu od kumulativne
+  stope po osobi.
+- **Političke znanosti.** Za razvoj pojma odaberi datirane tekstove i prigovor.
+  Za politiku poveži nadležnost, instrument provedbe i dokaz učinka.
+
+Ako služi za usporedbu s obranjenim radom, dovrši neovisni nacrt prije čitanja
+referentnog sažetka. Iz samog sažetka uspoređuj samo izričito navedene metode,
+ciljeve i nalaze. Ne preuzimaj tuđi uzorak ni rezultat kao vlastiti.
+
 ## 2. Struktura dokumenta — sekcije 0–11
 
 Sve su obavezne za završni i diplomski.

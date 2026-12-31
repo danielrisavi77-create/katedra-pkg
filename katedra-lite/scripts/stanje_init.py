@@ -33,17 +33,17 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 from context import NesigurnaPutanja, atomic_write_json, resolve_state_dir  # noqa: E402
-from plan_gate import approval_is_valid  # noqa: E402
+from plan_gate import BIG_WORKS, TIPOVI_RADA, approval_is_valid  # noqa: E402
 from state_migrations import CURRENT_STATE_VERSION, MigrationError, migrate_file  # noqa: E402
 REGISTRY = os.path.join(HERE, "..", "references", "fakulteti", "index.json")
 PROFILI = os.path.join(HERE, "..", "references", "fakulteti")
 
 VERZIJA = CURRENT_STATE_VERSION
 MODOVI = ("novi-rad", "pisanje", "poboljsanje", "audit", "obrana", "predaja")
-TIPOVI = ("seminarski", "zavrsni", "diplomski", "esej")
+TIPOVI = TIPOVI_RADA
 DATOTEKE = ("upute", "predlozak", "draft", "literatura", "gradja", "rad_docx")
-STILOVI = ("autor-godina", "ieee", "vancouver", "harvard", "apa", "apa-hr")
-VELIKI_RADOVI = ("zavrsni", "diplomski")
+STILOVI = ("autor-godina", "ieee", "vancouver", "harvard", "apa", "apa-hr", "legal-footnote")
+VELIKI_RADOVI = BIG_WORKS
 
 # v1.1-advisory patch (Q10, rep 2): modovi u kojima veliki rad tvrdi da smije pisati
 # poglavlja. Prije je isto pravilo stajalo dvaput — kao doslovni „pisanje" u

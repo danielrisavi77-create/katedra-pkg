@@ -5,7 +5,7 @@
     "efzg": {
       "tier": "advisory",
       "admitted_at": "2026-08-09",
-      "bundle_sha256": "ec584a52b5098abe34561cd9f8530b12a38c60dd31b23090d73a54dc8d1d18a7",
+      "bundle_sha256": "7d58d5654ae8e10dc4390346d74ac56566939d503f574f574f99567658add3ba",
       "qualification_sha256": "577f88070b7b7288b9f33772fa5b861b1c6324254439de991c2db6aad38b5186",
       "benchmark_sha256": "3d59bbad7e4156ff8e5f645677c049eb013ced39c7e402d50351a6edfab6dbda",
       "gate_version": 1
@@ -13,7 +13,7 @@
     "fpzg": {
       "tier": "advisory",
       "admitted_at": "2026-08-09",
-      "bundle_sha256": "fcc22dca4eada0e4b714f6df249cae0e1ec4bc1ffcd0666a818d2b174e649a55",
+      "bundle_sha256": "681fc08ee7ead36dced03fef64110ae1d55e23e53bb26e2a660273e357015512",
       "qualification_sha256": "577f88070b7b7288b9f33772fa5b861b1c6324254439de991c2db6aad38b5186",
       "benchmark_sha256": "3d59bbad7e4156ff8e5f645677c049eb013ced39c7e402d50351a6edfab6dbda",
       "gate_version": 1

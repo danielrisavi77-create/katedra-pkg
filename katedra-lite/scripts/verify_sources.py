@@ -28,6 +28,7 @@ Izlazni kodovi:
 """
 import argparse
 import difflib
+import html
 import json
 import os
 import re
@@ -42,6 +43,7 @@ if HERE not in sys.path:
     sys.path.insert(0, HERE)
 import citation_dialects as C  # noqa: E402
 import hr_text as H  # noqa: E402
+from document_identity import check_identity  # noqa: E402
 from evidence_model import stable_source_id  # noqa: E402
 from source_semantics import (  # noqa: E402
     CONFLICT,
@@ -462,7 +464,11 @@ def rastavi(red):
                 doi = md.group(1).rstrip(".,;)]>")
 
     mg = GODINA_RE.search(red)
-    godina = mg.group(1) if mg else None
+    # Oznaka bez godine ima prednost pred datumom događaja u naslovu.
+    oznacena = re.search(r"(?<=\()(1[5-7]\d{2}|b\.\s*g\.)(?=\))", red, re.I)
+    if oznacena and (not mg or oznacena.start() < mg.start()):
+        mg = oznacena
+    godina = mg.group(1) if mg and mg.group(1).isdigit() else None
 
     glava_sirov = red[:mg.start()] if mg else red
     # v1.1-advisory patch #2: zadrži glava_sirov (bez skidanja završne točke)
@@ -479,6 +485,8 @@ def rastavi(red):
     # fallback-prvi-token rezultat — legitiman, ispravno parsiran popis od
     # 5+ autora smije biti dulji od 60 znakova bez da ga se odsiječe nasred
     # riječi.
+    if mg and len(glava) <= 180 and re.match(r"^(?:Odbor za |Committee on )", glava):
+        autor, autori, autor_prepoznat = glava, [glava], True
     if not autor or (not autor_prepoznat and len(autor) > 60):
         autor = (glava[:60] or red[:40]).strip()
         autori = [autor] if autor else []
@@ -580,7 +588,9 @@ def crossref_varijante_naslova(meta):
     for n in naslovi:
         for pod in _crossref_lista_stringova(meta, "subtitle"):
             varijante.append(f"{n}: {pod}")
-    return varijante
+    cleaned = (re.sub(r"</?(?:i|b|em|strong|sup|sub|jats:italic|jats:bold)>", "", html.unescape(v),
+                      flags=re.I).strip() for v in varijante)
+    return [v for v in cleaned if v]
 
 
 def najbolja_slicnost_naslova(naslov, meta):
@@ -705,6 +715,11 @@ def crossref_doi_metadata(doi):
     # nepoznat oblik → „nedostupno" (⚠️, neblokirajuće), a ne ❌.
     if not any(k in m for k in _CROSSREF_POLJA_ZAPISA):
         return NEDOSTUPNO, "Crossref: prazan zapis (200 bez ijednog podatka o jedinici)", None
+    if "DOI" in m and str(m["DOI"]).strip().casefold() != doi.strip().casefold():
+        return SUKOB, "Crossref je vratio drugi DOI. Provjeri identitet zapisa.", m
+    if any("retract" in json.dumps(m.get(key)).lower()
+           for key in ("relation", "update-to", "updated-by")):
+        return NEPOTVRDEN, "Crossref upućuje na povlačenje. Provjeri status rada i obavijest.", m
     naslovi = crossref_varijante_naslova(m)
     return POTVRDEN, f"DOI razriješen · „{(naslovi[0] if naslovi else '')[:70]}”", m
 
@@ -755,6 +770,44 @@ def crossref_naslov(naslov, izvor=None):
                         f"„{n[:60]}\" — nije isto djelo ili nije u Crossrefu")
 
 
+NN_URL = re.compile(r"https://narodne-novine\.nn\.hr/clanci/sluzbeni/(\d{4})_\d{2}_(\d+)_(\d+)\.html")
+
+
+def provjeri_propise(izvor, match):
+    """ELI identificira objavu. Provjeri donositelja, naslov, broj i godinu."""
+    status, body, error = _zahtjev(izvor["url"])
+    if status in (404, 410):
+        return NEPOSTOJI, f"Narodne novine vraćaju {status}"
+    if status != 200 or error or not body:
+        return NEDOSTUPNO, "Objava trenutačno nije dostupna"
+    text = body.decode("utf-8", "replace")
+    year, issue, item = match.groups()
+    eli = f"https://narodne-novine.nn.hr/eli/sluzbeni/{year}/{issue}/{item}"
+
+    def field(pattern):
+        found = re.search(pattern, text, re.I | re.S)
+        return found.group(1).strip() if found else ""
+
+    def norm(value):
+        return re.sub(r"[\W_]+", " ", str(value or "").casefold()).strip()
+
+    if field(r'(?:href|about)="(https://narodne-novine[.]nn[.]hr/eli/sluzbeni/\d+/\d+/\d+)"') != eli:
+        return NEPOTVRDEN, "U dohvaćenom dijelu nema podudarnog ELI-ja objave."
+    title = field(r"<title>(.*?)</title>")
+    authority = field(r"Donositelj:</span>(.*?)</td>") or field(r"<h1[^>]*>(.*?)</h1>")
+    cited = (izvor.get("naslov") or "").strip()
+    nn = re.search(r",?\s+NN\s+(\d+)/(\d{4}|\d{2})\.?$", cited, re.I)
+    if nn:
+        if nn[1] != issue or not year.endswith(nn[2]):
+            return NEPOTVRDEN, "Oznaka broja ili godine NN ne odgovara ELI-ju."
+        cited = cited[:nn.start()]
+    for key, actual, expected in (("naslov", title, cited), ("donositelj", authority, izvor.get("autor")),
+                                  ("godina", year, izvor.get("godina"))):
+        if not norm(actual) or norm(actual) != norm(expected):
+            return NEPOTVRDEN, f"Provjeri podatak za objavu {eli} ({key})."
+    return POTVRDEN, f"Naslov, donositelj i godina odgovaraju objavi {eli}."
+
+
 def provjeri_url(url):
     hrcak = "hrcak.srce.hr" in url
     # v1.1 (NEW-103): CROSBI (bib.irb.hr) je migrirao u CroRIS (croris.hr); oba
@@ -795,6 +848,8 @@ def formalno(izvor):
 
 
 def _legacy_to_semantic(st, *, provider, reason, scope="identity"):
+    if st == SUKOB:
+        return verification_record(CONFLICT, provider=provider, reason=reason, scope=scope)
     if st == POTVRDEN:
         return verification_record(VERIFIED, provider=provider, reason=reason, scope=scope)
     if st == NEPOSTOJI:
@@ -810,7 +865,23 @@ def _legacy_to_semantic(st, *, provider, reason, scope="identity"):
     return verification_record(UNVERIFIED, provider=provider, reason=reason, scope=scope)
 
 
-def provjeri_izvor(izvor, offline=False, discovered_via=None):
+def _rukopisni_izvor(raw):
+    """Project only bibliographic fields. Never import verification flags."""
+    if not isinstance(raw, dict):
+        raise GreskaUlaza("Svaki izvor mora biti objekt.")
+    autor = raw.get("authors") or ""
+    if isinstance(autor, list):
+        autor = "; ".join(str(a) for a in autor)
+    naslov, godina = str(raw.get("title") or ""), str(raw.get("year") or "")
+    ref = str(raw.get("urlOrDoi") or "").strip()
+    doi = DOI_RE.fullmatch(re.sub(r"^(?:https?://(?:dx\.)?doi\.org/|doi:\s*)", "", ref, flags=re.I))
+    return dict(autor=str(autor), naslov=naslov, godina=godina,
+                unos=f"{autor} ({godina}). {naslov} {ref}",
+                doi=doi.group() if doi else None, url=ref if ref.startswith("http") else None,
+                urlOrDoi=ref, edition=raw.get("edition"), version=raw.get("version"))
+
+
+def provjeri_izvor(izvor, offline=False, discovered_via=None, trusted_documents=None):
     """Provjeri jedan bibliografski unos i vrati semantički obogaćen record.
 
     ``unverified`` nije blocking. ``invalid`` i ``conflict`` jesu blocking jer postoji
@@ -840,13 +911,31 @@ def provjeri_izvor(izvor, offline=False, discovered_via=None):
         return out
 
     provider_metadata = None
-    if offline:
+    if trusted_documents is not None:
+        ref = out.get("urlOrDoi") or out.get("url") or out.get("doi") or ""
+        raw = dict(title=out.get("naslov"), authors=out.get("autori") or out.get("autor"),
+                   year=out.get("godina"), urlOrDoi=ref,
+                   edition=out.get("edition"), version=out.get("version"))
+        doc = trusted_documents.get(ref)
+        if doc is None and out.get("doi") and not out.get("url"):
+            doc = trusted_documents.get("https://doi.org/" + out["doi"])
+        identity = check_identity(raw, doc)
+        out["document_identity"] = identity
+        status = UNVERIFIED if identity["status"] == "needs_review" else identity["status"]
+        legacy = {VERIFIED: POTVRDEN, UNVERIFIED: NEPOTVRDEN, CONFLICT: SUKOB}[status]
+        obraz = " ".join(identity["reasons"]) or "Identitet potvrđen prema lokalnoj snimci."
+        ver = verification_record(status, provider="trusted-snapshot", reason=obraz)
+    elif offline:
         legacy, obraz = formalno(out)
         # Formal completeness never proves existence/identity.
         ver = _legacy_to_semantic(legacy, provider="offline-formal", reason=obraz, scope="formal")
     elif out["doi"]:
         legacy, obraz, provider_metadata = crossref_doi_metadata(out["doi"])
         ver = _legacy_to_semantic(legacy, provider="crossref-doi", reason=obraz)
+        if ver["status"] == VERIFIED and (not (out.get("naslov") or "").strip()
+                                           or not crossref_varijante_naslova(provider_metadata or {})):
+            legacy, obraz = NEPOTVRDEN, "DOI se razrješava, ali nedostaje naslov za usporedbu."
+            ver = _legacy_to_semantic(legacy, provider="crossref-doi", reason=obraz)
         if ver["status"] == VERIFIED and out.get("naslov") and provider_metadata:
             # v1.1-advisory patch (D9): sličnost se mjeri prema NAJBOLJOJ varijanti
             # naslova (title[], original-title[], title: subtitle), a ne samo prema
@@ -907,13 +996,21 @@ def provjeri_izvor(izvor, offline=False, discovered_via=None):
                 ver = verification_record(
                     VERIFIED, provider="crossref-doi", reason=obraz, scope="identity",
                     mismatches=neslaganja)
+    elif (nn := NN_URL.fullmatch(out["url"] or "")):
+        legacy, obraz = provjeri_propise(out, nn)
+        ver = _legacy_to_semantic(legacy, provider="narodne-novine", reason=obraz)
     elif out["url"]:
         legacy, obraz = provjeri_url(out["url"])
+        if legacy == POTVRDEN:
+            obraz += " · usporedi naslov, autora i godinu na odredištu"
         ver = _legacy_to_semantic(legacy, provider="http", reason=obraz, scope="locator")
     else:
         legacy, obraz = crossref_naslov(out["naslov"], out)
         ver = _legacy_to_semantic(legacy, provider="crossref-title", reason=obraz)
 
+    ver["identity_verified"] = (ver["status"] == VERIFIED and ver["scope"] == "identity"
+                                and not ver.get("mismatches"))
+    ver["claim_support"] = "not_checked"
     source_type = infer_source_type(out, provider_metadata)
     quality = classify_quality(source_type, ver["status"])
     out.update({
@@ -1030,6 +1127,52 @@ def _nacin_pokrivenosti(tekst, fusnote, stil):
     return "neprepoznat", 0
 
 
+def _citati_s_lokatorima(tekst, izvori):
+    """Pronađi poznata imena i kad se u istoj zagradi izmjenjuju autori i lokatori."""
+    imena = {}
+    for iz in izvori:
+        autor = ((iz.get("autori") or [""])[0] or iz.get("autor") or "").strip()
+        for ime in (autor, autor.split(",")[0]):
+            if ime:
+                imena.setdefault(ime.lower(), set()).add(_korijen(kljuc_izvora(iz)))
+    if not imena:
+        return tekst, []
+    nazivi = "|".join(re.escape(x) for x in sorted(imena, key=len, reverse=True))
+    autor_uzorak = "(" + nazivi + r")(?:\s+(?:i sur\.|et al\.|i [\w’'-]+))?"
+    godina_uzorak = r"((?:1[5-9]|20)\d{2}[a-g]?\b|b\. g\.)"
+    uzorak = re.compile(r"(?:^|[,;]|\si\s)\s*" + autor_uzorak + r",\s*" + godina_uzorak, re.I)
+    narativ = re.compile(r"(?<!\w)" + autor_uzorak + r"\s*\(\s*" + godina_uzorak + r"([,:][^()\n]{1,400})\)", re.I)
+    navedeni = []
+    for m in narativ.finditer(tekst):
+        autori = imena[m[1].lower()]
+        if len(autori) == 1:
+            navedeni.append(((next(iter(autori)), m[2].lower()), m[3]))
+
+    def grupa(m):
+        dio = m[1]
+        veze = list(uzorak.finditer(dio))
+        if not veze:
+            return m[0]
+        ostalo = [dio[:veze[0].start()]]
+        for j, veza in enumerate(veze):
+            kraj = veze[j + 1].start() if j + 1 < len(veze) else len(dio)
+            nastavak = dio[veza.end():kraj]
+            ime, godina = veza.groups()
+            autori = imena[ime.lower()]
+            if len(autori) != 1:
+                ostalo.append(dio[veza.start():kraj])
+                continue
+            autor = next(iter(autori))
+            navedeni.append(((autor, godina.lower()), nastavak))
+            if "čl." in nastavak:
+                for g in re.findall(r"(?:,|\si)\s*((?:19|20)\d{2}),\s*čl\.", nastavak):
+                    navedeni.append(((autor, g), ""))
+            # Sačuvaj nepoznate autore i skraćene navode za postojeći parser.
+            ostalo.append(dio[veza.start(1):kraj])
+        return "(" + "; ".join(s.strip(" ,;") for s in ostalo if s.strip(" ,;")) + ")"
+    return re.sub(r"\(([^()\n]{1,1200})\)", grupa, tekst), navedeni
+
+
 def pokrivenost(put, izvori, stil=None):
     tekst = tijelo_rada(put)
     if not tekst.strip():
@@ -1038,26 +1181,52 @@ def pokrivenost(put, izvori, stil=None):
     nacin, prepoznato = _nacin_pokrivenosti(tekst, fusnote, stil)
     kljucevi_izvora = {}
     for iz in izvori:
-        kljucevi_izvora.setdefault((_korijen(kljuc_izvora(iz)), iz["godina"] or ""), []).append(iz)
+        # Crossref treba broj godine, ali pokrivenost mora razlikovati npr. 1918a i 1918b.
+        godina = str(iz.get("godina") or "")
+        if not godina and re.search(r"\(b\.\s*g\.\)", iz.get("unos") or "", re.I):
+            godina = "b. g."
+        if godina.isdigit():
+            prva = re.search(r"\b((?:1[5-9]|20)\d{2})([a-z]?)\b", iz.get("unos") or "")
+            if prva and prva[1] == godina:
+                godina += prva[2]
+        kljucevi_izvora.setdefault((_korijen(kljuc_izvora(iz)), godina), []).append(iz)
     rez = {"stil": nacin, "izmjereno": True, "razlog": "", "citata_razlicitih": 0,
            "necitirani": [], "bez_izvora": []}
     if nacin == "autor-godina":
         # lokator stranice („, str. 41") inače sakrije cijeli citat — v. hr_text.bez_lokatora;
         # ključ citata je prezime prvog autora (D13), svedeno na korijen (kvar 157).
+        rastavljeno, navedeni = _citati_s_lokatorima(tekst, izvori)
         citati = {(_korijen(kljuc_prvog_autora(a)), g)
-                  for a, g in H.kljucevi_citata(H.bez_lokatora(tekst))}
-        rez["citata_razlicitih"] = len(citati)
-        # Sufiks godine se skida na OBJE strane. Prije se skidao samo s citata, uz pretpostavku
-        # da jedinica popisa nosi golu godinu; kad ga `rastavi()` uhvati i u jedinici
-        # („Marić, L. (2023a)."), usporedba je mjerila „2023" protiv „2023a" i nikad se nije
-        # poklopila — isti simptom kao kvar 157, ali druga grana.
-        def _iste(ck, k):
-            return ck[0] == k[0] and ck[1].rstrip("abcdefg") == k[1].rstrip("abcdefg")
-
-        rez["necitirani"] = [v[0] for k, v in kljucevi_izvora.items()
-                             if not any(_iste(ck, k) for ck in citati)]
-        rez["bez_izvora"] = sorted(c for c in citati
-                                   if not any(_iste(c, k) for k in kljucevi_izvora))
+                  for a, g in H.kljucevi_citata(H.bez_lokatora(rastavljeno))}
+        # Broj NN i datum sjednice mogu razlikovati radove istog autora i godine.
+        marker = r"(?:NN\s+\d+/(?:19|20)?\d{2}|\d{1,2}\.\s*(?:siječnja|veljače|ožujka|travnja|svibnja|lipnja|srpnja|kolovoza|rujna|listopada|studenoga?|prosinca))\b"
+        def oznaka(t):
+            m = re.search(marker, t, re.I)
+            if not m:
+                return ""
+            key = re.sub(r"\s+", "", m.group().lower()).replace("studenoga", "studenog")
+            return re.sub(r"^nn(\d+)/(?:19|20)(\d\d)$", r"nn\1/\2", key)
+        detalji = {}
+        for ck, nastavak in navedeni:
+            citati.add(ck)
+            detalji.setdefault(ck, set()).add(oznaka(nastavak))
+        def podudarnost(ck, k):
+            return ck[0] == k[0] and (ck[1] == k[1] or
+                (ck[1].rstrip("abcdefghijklmnopqrstuvwxyz") == k[1].rstrip("abcdefghijklmnopqrstuvwxyz") and
+                 (ck[1].isdigit() or k[1].isdigit())))
+        pogodci = set()
+        bez = set()
+        for ck in citati:
+            izbor = [iz for k, grupa in kljucevi_izvora.items() if podudarnost(ck, k) for iz in grupa]
+            for ozn in detalji.get(ck, {""}):
+                tocni = [iz for iz in izbor if not ozn or oznaka(iz.get("unos") or iz.get("naslov") or "") == ozn]
+                if len(tocni) == 1:
+                    pogodci.add(id(tocni[0]))
+                else:
+                    bez.add(ck)
+        rez["citata_razlicitih"] = sum(len(detalji.get(c, {""})) for c in citati)
+        rez["necitirani"] = [iz for iz in izvori if id(iz) not in pogodci]
+        rez["bez_izvora"] = sorted(bez)
     elif nacin == "numericki":
         brojevi = {int(ref.key) for ref in C.parse_vancouver(tekst) + C.parse_ieee(tekst)}
         rez["citata_razlicitih"] = len(brojevi)
@@ -1201,12 +1370,19 @@ def radnja_za_izvor(zapis):
 
 
 def zahtjevi_covjeka(izvori):
-    """Izvori koji NISU `verified`, svaki sa svojom sljedećom radnjom."""
+    """Jedinice bez provjerenog identiteta, uključujući dostupne adrese."""
     stavke = []
     for z in izvori:
-        if z["verification"]["status"] == VERIFIED:
-            continue
-        oznaka, radnja = radnja_za_izvor(z)
+        ver = z["verification"]
+        if ver["status"] == VERIFIED:
+            if ver.get("scope") == "locator":
+                oznaka, radnja = "Adresa", "Otvori dokument i usporedi naslov, autora i godinu."
+            elif ver.get("mismatches"):
+                oznaka, radnja = "Metapodaci", "Usporedi izdanje i razriješi neslaganja u bibliografiji."
+            else:
+                continue
+        else:
+            oznaka, radnja = radnja_za_izvor(z)
         stavke.append({
             "oznaka": oznaka,
             "source_id": z.get("source_id"),
@@ -1234,15 +1410,15 @@ def zapisi_zahtjeve(put, datoteka, stavke, ukupno, lokatorski=0):
     r.append("# RUČNO PROVJERI — izvori")
     r.append("")
     r.append(f"Popis: `{os.path.basename(datoteka)}` · {len(stavke)} od {ukupno} "
-             f"{mn(ukupno, 'izvora', 'izvora', 'izvora')} nije potvrđeno strojno.")
+             f"{mn(ukupno, 'izvora', 'izvora', 'izvora')} traži provjeru identiteta.")
     r.append("")
     r.append("> `verify_sources.py` odgovara samo na „može li se ovo naći\". `unverified` nije")
     r.append("> optužba: hrvatske knjige, zbornici i fakultetska izdanja rijetko su u Crossrefu.")
     r.append("> Zato ovdje ne piše „makni izvor\" nego gdje pogledati — ondje gdje alat ne gleda.")
     if lokatorski:
         r.append(">")
-        r.append(f"> Uz ovo: {lokatorski} strojno potvrđenih izvora prošlo je samo na razini")
-        r.append("> adrese (scope: locator). Ti ovdje nisu, ali „adresa odgovara\" nije")
+        r.append(f"> Uključeno je {lokatorski} izvora provjerenih samo na razini")
+        r.append("> adrese (scope: locator). Poruka „adresa odgovara\" nije")
         r.append("> „jedinica je ondje\".")
     r.append("")
 
@@ -1289,6 +1465,9 @@ def main():
                     help="naslov iza kojeg počinje popis izvora (npr. \"POPIS IZVORA\")")
     ap.add_argument("--offline", action="store_true",
                     help="bez mreže: samo formalna provjera i abecedni red")
+    ap.add_argument("--trusted-documents", metavar="JSON",
+                    help="Lokalne pouzdane snimke prema URL-u ili DOI-ju. Bez mreže. "
+                         "Ulaz može biti i JSON rukopisa s poljem sources.")
     ap.add_argument("--pokrivenost", action="store_true",
                     help="citirano u tekstu vs. popis izvora (heuristika)")
     ap.add_argument("--json", dest="json_out", metavar="PUT",
@@ -1312,18 +1491,33 @@ def main():
               f"pa je rad obično ./rad.docx", file=sys.stderr)
         return 2
 
+    documents = None
     try:
-        izvori_red, upozorenje = procitaj_popis(a.datoteka, a.popis_od)
-    except GreskaUlaza as e:
+        if a.trusted_documents is not None:
+            a.offline = True
+            with open(a.trusted_documents, encoding="utf-8") as file:
+                documents = json.load(file)
+            if not isinstance(documents, dict):
+                raise GreskaUlaza("Snimke moraju biti objekt s ključevima URL ili DOI.")
+        if documents is not None and a.datoteka.lower().endswith(".json"):
+            with open(a.datoteka, encoding="utf-8") as file:
+                manuscript = json.load(file)
+            if not isinstance(manuscript, dict) or not isinstance(manuscript.get("sources"), list):
+                raise GreskaUlaza("Nedostaje popis sources u JSON-u rukopisa.")
+            izvori = [_rukopisni_izvor(r) for r in manuscript["sources"]]
+            upozorenje = None
+        else:
+            izvori_red, upozorenje = procitaj_popis(a.datoteka, a.popis_od)
+            izvori = [rastavi(r) for r in izvori_red]
+    except (GreskaUlaza, OSError, ValueError) as e:
         print(f"❌ {e}", file=sys.stderr)
         return 2
-    if not izvori_red:
+    if not izvori:
         print("❌ u datoteci nije pronađen nijedan izvor.\n"
               "   Što napraviti: ako je popis u .docx-u, dodaj --popis-od \"POPIS IZVORA\" "
               "(ili točan naslov iz dokumenta). Ako je u .md-u, provjeri je li svaki izvor "
               "u svom retku.", file=sys.stderr)
         return 2
-    izvori = [rastavi(r) for r in izvori_red]
 
     print("=" * 78)
     print(f"IZVORI — {os.path.basename(a.datoteka)}  ({len(izvori)} "
@@ -1338,7 +1532,8 @@ def main():
     provjereni = []
     for iz in izvori:
         try:
-            zapis = provjeri_izvor(iz, offline=a.offline, discovered_via=a.discovered_via)
+            zapis = provjeri_izvor(iz, offline=a.offline, discovered_via=a.discovered_via,
+                                   trusted_documents=documents)
         except Exception as e:
             # v1.1-advisory patch (Q7c): jedan neispravan odgovor providera ne
             # smije srušiti izvještaj o 60 izvora nasred popisa.
