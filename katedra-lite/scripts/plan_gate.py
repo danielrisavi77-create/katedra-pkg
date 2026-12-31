@@ -8,10 +8,10 @@ import re
 from pathlib import Path
 from typing import Any
 
-from perspective_map import BIG_WORKS, evaluate_map, load_map
+from perspective_map import BIG_WORKS, WORK_TYPES, evaluate_map, load_map
 
 # Tipovi rada koje ovaj skill poznaje; drži se usklađeno sa stanje_init.TIPOVI.
-TIPOVI_RADA = ("seminarski", "zavrsni", "diplomski", "esej")
+TIPOVI_RADA = WORK_TYPES
 
 # Status čitanja stanje.json — „nema" i „neispravno" nisu ista stvar.
 STANJE_NEMA = "nema"

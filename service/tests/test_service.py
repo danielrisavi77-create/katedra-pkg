@@ -50,15 +50,55 @@ def test_write_katedra_creates_state_profile_chapters():
         shutil.rmtree(root)
 
 
+def _report(**states):
+    from export_gate_contract import contract
+    from gate import zakljucak
+    from gate_mapping import CONTRACT
+    assert contract() == CONTRACT
+    steps = [{"korak": key, "naziv": key, "blokira": blocking,
+              "stanje": states.get(key, "iskljuceno" if key in CONTRACT["excluded"] else "ok"),
+              "razlog": CONTRACT["excluded"].get(key, "")}
+             for key, blocking in CONTRACT["phases"]["pisanje"].items()]
+    return {"schemaVersion": 1, "faza": "pisanje", "koraci": steps, "sazetak": zakljucak(steps)[1]}
+
+
 def test_map_gate_statuses():
-    g = {"faza": "pisanje", "koraci": [{"korak": "argument", "naziv": "teza", "stanje": "nalaz", "blokira": True, "izlaz": "nema teze"}], "sazetak": {}}
+    g = _report(evidence="nalaz")
     assert map_gate(g, attempt=1)["status"] == "needs_revision"
     assert map_gate(g, attempt=3)["status"] == "blocked"
-    g2 = {"faza": "pisanje", "koraci": [{"korak": "evidence", "naziv": "strict", "stanje": "preskoceno", "blokira": True}], "sazetak": {"preskok_dopusten": {}}}
-    assert map_gate(g2)["status"] == "blocked" and map_gate(g2)["issues"][0]["code"] == "gate_step_skipped"
-    g3 = {"faza": "plan", "koraci": [{"korak": "x", "naziv": "x", "stanje": "ok", "blokira": True}, {"korak": "y", "naziv": "y", "stanje": "nalaz", "blokira": False, "izlaz": "savjet"}], "sazetak": {}}
-    r = map_gate(g3)
-    assert r["status"] == "verified" and len(r["issues"]) == 1 and r["issues"][0]["blocking"] is False
+    res = map_gate(_report(evidence="preskoceno"))
+    assert res["status"] == "blocked" and any(i["code"] == "gate_step_skipped" for i in res["issues"])
+    res = map_gate(_report(argument="nalaz", zamjerke="neprimjenjivo"))
+    assert res["status"] == "verified" and not any(i["blocking"] for i in res["issues"])
+
+
+def test_incomplete_report_is_not_verified():
+    report = _report()
+    for bad in (None, {}, {"faza": "predaja", "koraci": []}, _report(evidence="planirano"),
+                _report(evidence="neprimjenjivo", zamjerke="neprimjenjivo"),
+                _report(evidence="iskljuceno"), _report(revizije="ok"), _report(evidence="unknown"),
+                {**report, "schemaVersion": 2}, {**report, "sazetak": {}},
+                {**report, "koraci": report["koraci"][:-1]},
+                {**report, "koraci": [report["koraci"][1], *report["koraci"][1:]]}):
+        assert map_gate(bad)["status"] == "failed"
+    assert map_gate(report, phase="predaja")["status"] == "failed"
+    assert map_gate(report, exit_code=1)["status"] == "failed"
+    assert map_gate(_report(evidence="nalaz"), exit_code=0)["status"] == "failed"
+
+
+def test_cleanup_retries_without_logging_manuscript(monkeypatch, caplog):
+    pytest.importorskip("fastapi")
+    import app
+    calls = []
+
+    def fail(path):
+        calls.append(path)
+        raise PermissionError("private content")
+
+    monkeypatch.setattr(app.shutil, "rmtree", fail)
+    app._cleanup("private path")
+    assert len(calls) == 2
+    assert "katedra_temp_cleanup_failed" in caplog.text and "private" not in caplog.text
 
 
 def test_end_to_end_gate_pisanje_runs_without_model():
@@ -124,7 +164,9 @@ def test_claims_bridge_feeds_strict_evidence_gate():
     from app import _verify_job, VerifyRequest
     agent_result = {"agent": "writing", "output": "x", "citations": [], "provider": "p", "usage": {"inputTokens": 1, "outputTokens": 1},
                     "claims": [{"id": "clm_app1", "text": "Odaziv u Belgiji premašuje 85 %.", "citationIds": ["src-1"],
-                                "support": [{"citationId": "src-1", "quote": "Turnout in Belgium exceeds 85 percent under compulsory voting.", "locator": "str. 4"}]},
+                                "support": [{"citationId": "src-1", "quote": "Turnout in Belgium exceeds 85 percent under compulsory voting.", "locator": "str. 4",
+                                             "verification": {"method": "independent_gateway", "status": "verified",
+                                                              "claimSupported": "supported", "checkedAt": "2026-01-01T10:00:00Z"}}]},
                                {"id": "clm_app2", "text": "Tvrdnja bez ikakve potpore.", "citationIds": [], "support": []}]}
     res = _verify_job(VerifyRequest(runId="r", agent="writing", manuscript=FIX, profile=HINT, planApproved=True, plan=PLAN, **approval_fields(), agentResult=agent_result))
     led = res["conversion"]["ledger"]
@@ -268,3 +310,65 @@ def test_http_approval_record_still_requires_worker_authentication(http_client, 
     monkeypatch.setattr(A, "_verify_job", forbidden)
     response = http_client.post("/v1/verify?wait=1", json=request_body())
     assert response.status_code == 401
+
+
+@pytest.mark.parametrize("kind,tip", [("r", "doktorski"), ("p", "specijalisticki"),
+                                       ("z", "zavrsni"), ("s", "seminarski")])
+def test_web_work_type_roundtrip(tmp_path, kind, tip):
+    out = write_katedra(dict(FIX, workType=kind), str(tmp_path), HINT, SCRIPTS,
+                        mod="pisanje", plan_approved=True, plan=PLAN)
+    assert out["tip"] == tip
+    assert _json(tmp_path / ".katedra" / "stanje.json")["tip"] == tip
+    assert tip in _json(tmp_path / ".katedra" / "resolved_profile.json")["struktura"]["opseg"]
+
+
+def test_unknown_type_is_not_graduate(tmp_path):
+    with pytest.raises(ValueError, match="vrsta rada"):
+        write_katedra(dict(FIX, workType="unknown"), str(tmp_path), HINT, SCRIPTS)
+
+
+def test_failed_evidence_never_passes_or_returns_manuscript(http_client, monkeypatch):
+    import app as A
+    def fail(*args, **kwargs):
+        raise RuntimeError("PRIVATE_CONTENT")
+    monkeypatch.setattr(A, "ingest_claims", fail)
+    response = http_client.post("/v1/verify?wait=1", json=request_body(),
+                                headers={"x-katedra-worker-token": "test-worker-token"})
+    assert response.json()["result"]["status"] == "failed"
+    assert response.json()["result"]["issues"][0]["step"] == "evidence"
+    assert "PRIVATE_CONTENT" not in response.text
+
+
+def test_job_result_expiry_and_limit(http_client, monkeypatch):
+    import app as A
+    monkeypatch.setattr(A, "_jobs", {})
+    monkeypatch.setattr(A, "MAX_JOBS", 1)
+    monkeypatch.setattr(A._pool, "submit", lambda fn: fn())
+    monkeypatch.setattr(A, "_verify_job", lambda req: {"status": "blocked"})
+    headers = {"x-katedra-worker-token": "test-worker-token"}
+    post = lambda: http_client.post("/v1/verify", json=request_body(), headers=headers)
+    job = post().json()["jobId"]
+    assert post().status_code == 503
+    url = "/v1/verify/" + job
+    assert http_client.get(url, headers=headers).json()["status"] == "done"
+    A._expire_result(job)
+    assert http_client.get(url, headers=headers).status_code == 404
+
+
+def test_complete_support_requires_exact_scope_and_positive_assessment():
+    from claims_bridge import _complete_support
+    decision = dict(method="independent_gateway", status="verified", claimSupported="supported",
+                    checkedAt="2026-01-01T10:00:00Z")
+    passage = dict(citationId="A", quote="The claim is limited.", locator="p. 10", verification=decision)
+
+    def verify(*items, ids=("A",)):
+        return _complete_support(dict(citationIds=list(ids), support=list(items)), {"A", "B"})
+
+    assert "p. 10" in verify(passage)[0][1]
+    assert not verify(passage, ids=("A", "B"))
+    assert not verify(passage, dict(passage, citationId="B"))
+    assert not verify(passage, dict(passage, verification=dict(decision, claimSupported="contradicted")))
+    assert not verify(dict(passage, locator=""))
+    assert not verify(dict(passage, verification=None))
+    assert not verify(dict(passage, verification=dict(decision, method="deterministic_excerpt")))
+    assert len(verify(passage, dict(passage, locator="p. 11"))) == 2

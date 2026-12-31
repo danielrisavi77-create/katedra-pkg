@@ -7,6 +7,12 @@
 
 ## 2. Citiranje — dopušteni izvori i verifikacija
 
+Prije računanja iz tablice poveži istraživački pojam, oznaku serije, jedinicu, nazivnik, učestalost i razdoblje. Opiši praznine i izdvoji zajednički uzorak za usporedbu. Praznina nije nula. Razlikuj prekogranični priljev od investicije u fiksni kapital i vlasnički dio portfelja od ukupnog portfelja.
+
+Kod tehničkih mjerenja provjeri sastav i stanje uzorka te fizičke granice veličina iz istog pokusa. Primjerice, maksimalno inženjersko naprezanje ne može biti niže od naprezanja pri tečenju na istoj krivulji. Proturječan redak zadrži s lokatorom izvornika i izdvoji iz izvedenih računa do razjašnjenja. Simulaciju i vlastito mjerenje označi zasebno.
+
+Rezultate iste vrste za više slučajeva prikaži u jednoj tablici. U tekstu objasni razlike, iznimke i osjetljivost zaključka na izbor mjere. Ne povećavaj opseg ponavljanjem obrasca uz zamjenu brojki.
+
 Dozvoljeni izvori su konkretne bibliografske jedinice: recenzirani članci, knjige i
 monografije, službeni dokumenti institucija te relevantni datasetovi/statistike. HRČAK i
 JSTOR mogu hostati konkretan rad; **Google Scholar je discovery servis, ne izvor**. Ako je
@@ -126,3 +132,9 @@ python3 <KATEDRA_SKILL>/scripts/verify_rewrite.py ./rad_prije.docx ./rad_poslije
 
 Za privremene tekstualne fragmente bez dokument-snapshota koristi `--evidence-gate`;
 `--require-snapshot` je gate za stvarnu izmjenu dokumenta.
+
+### Prije generiranja poglavlja
+
+Za planirano pisanje iz izvora pokreni `python3 <KATEDRA_SKILL>/scripts/source_preflight.py --kat .katedra` prije poziva piscu. U polju izvori svakog potpoglavlja koristi source_id iz izvještaja verify_sources.py. Dopušteni su i jednoznačni DOI, URL ili puni unos iz istog izvještaja. Datoteke izvora moraju biti unutar projekta. Poveži ih kroz evidence_ingest.py.
+
+Provjera lokalno uspoređuje plan.json, izvori.json, evidence.jsonl i ponovno izdvojene ulomke iz datoteke. Vjeruj samo izvještaju verify_sources.py koji je izrađen u pouzdanom postupku. Provjera same adrese nije dovoljna. Ako nedostaje izvor ili se sadržaj promijenio, prekini pisanje i pogledaj blocked u source_preflight.json. Obnovi provjeru i izdvajanje pa ponovi naredbu. Prolaz potvrđuje spremnost građe. Tvrdnje još treba povezati s konkretnim ulomcima i provjeriti kroz evidence_gate.py.

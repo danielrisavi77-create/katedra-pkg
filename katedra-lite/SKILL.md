@@ -1,6 +1,6 @@
 ---
 name: katedra-lite
-description: "Kopilot za akademske radove na hrvatskom: plan, pisanje, poboljšanje, audit, provjera citata prema literaturi, mentorovi komentari i usporedba verzija, provjeri metapodatke ovog .docx-a prije slanja, provjera jesu li hipoteze u radu presuđene, proturječja među dijelovima rada, obrana, predaja, povratak iz Worda. Quick path za male zahvate nad danim tekstom, full path za završne/diplomske, izvore, brojke i predaju. Stanje u .katedra/, motori u satelitima. v2.4.6."
+description: "Katedra Lite (Lightskill) za akademske radove na hrvatskom: plan, pisanje, skraćivanje rada, audit, provjera citata prema literaturi, mentorovi komentari i usporedba verzija, provjeri metapodatke ovog .docx-a prije slanja, provjera jesu li hipoteze u radu presuđene, proturječja među dijelovima rada, obrana, predaja, povratak iz Worda. Quick path za male zahvate nad danim tekstom, full path za završne/diplomske, izvore, brojke i predaju. Stanje u .katedra/, motori u satelitima. v2.4.7."
 ---
 
 # KATEDRA-LITE — thin router za akademske radove
@@ -109,6 +109,8 @@ python3 <KATEDRA_SKILL>/scripts/profile_resolver.py --fakultet "<slug/naziv/alia
   --profile-out .katedra/resolved_profile.json \
   --provenance-out .katedra/resolved_profile.provenance.json
 ```
+
+Kod diplomskog rada na FPZG-u utvrdi studij i dodaj `--program politologija`, `--program novinarstvo` ili `--program nacionalna-sigurnost`. Ako studij nije poznat, zajednički raspon služi samo za orijentaciju.
 
 Autoritet za format i lokalnu praksu ide ovim redom:
 

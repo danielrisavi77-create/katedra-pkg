@@ -1146,6 +1146,14 @@ def _razina_opsega(opseg, tip, profil):
     return UPOZ if profil.get("status") == "nepotvrdeno" else LOSE
 
 
+def _opis_raspona(mn, mx):
+    if mn is None:
+        return f"≤ {mx}"
+    if mx is None:
+        return f"≥ {mn}"
+    return f"{mn}–{mx}"
+
+
 def provjeri_opseg(iz, profil, tip, broj_rijeci, opis_opsega=None,
                    zadano_korisnikom=None):
     """`zadano_korisnikom` je (min, max) koji je korisnik izrijekom zadao.
@@ -1188,8 +1196,8 @@ def provjeri_opseg(iz, profil, tip, broj_rijeci, opis_opsega=None,
                  rule_id="struktura.opseg.rijeci")
     elif pravilo.get("rijeci"):
         mn, mx = pravilo["rijeci"]
-        u_rasponu = mn <= broj_rijeci <= mx
-        iz.dodaj(f"broj riječi ({tip})", f"{mn}–{mx}", broj_rijeci,
+        u_rasponu = (mn is None or mn <= broj_rijeci) and (mx is None or broj_rijeci <= mx)
+        iz.dodaj(f"broj riječi ({tip})", _opis_raspona(mn, mx), broj_rijeci,
                  OK if u_rasponu else razina, list(opseg_det),
                  rule_id="struktura.opseg.rijeci")
     elif pravilo.get("napomena"):
@@ -1201,8 +1209,8 @@ def provjeri_opseg(iz, profil, tip, broj_rijeci, opis_opsega=None,
         mn, mx = pravilo["stranice"]
         p_min = broj_rijeci / RIJECI_PO_STRANICI[1]
         p_max = broj_rijeci / RIJECI_PO_STRANICI[0]
-        preklapa = p_max >= mn and p_min <= mx
-        iz.dodaj(f"broj stranica ({tip})", f"{mn}–{mx}",
+        preklapa = (mn is None or p_max >= mn) and (mx is None or p_min <= mx)
+        iz.dodaj(f"broj stranica ({tip})", _opis_raspona(mn, mx),
                  f"PROCJENA {p_min:.0f}–{p_max:.0f}",
                  OK if preklapa else UPOZ,
                  ["PROCJENA, ne mjerenje: .docx ne sadrži broj stranica — izveden je iz "

@@ -72,6 +72,47 @@ def _passages(page_text: str) -> list[tuple[str, int, int]]:
     return out
 
 
+def _printed_labels(texts: list[str]) -> list[str | None]:
+    """Accept an isolated margin number only in a consecutive run of at least three pages."""
+    labels: list[set[str]] = [set() for _ in texts]
+    margins = []
+    for text in texts:
+        lines = text.strip().splitlines()
+        margins.append((lines[0].strip(), lines[-1].strip()) if lines else ("", ""))
+    for side in (0, 1):
+        for i in range(len(texts) - 2):
+            seq = [row[side] for row in margins[i:i + 3]]
+            if not all(re.fullmatch(r"[1-9][0-9]{0,3}", v) for v in seq):
+                continue
+            if seq == [str(int(seq[0]) + j) for j in range(3)]:
+                for j, value in enumerate(seq):
+                    labels[i + j].add(value)
+    return [next(iter(options)) if len(options) == 1 else None for options in labels]
+
+
+def _dabar_non_evidence_pages(texts: list[str]) -> set[int]:
+    """Indeksi Dabarova omota i stranica s naslovom životopisa, bez renumeriranja."""
+    if not texts:
+        return set()
+    cover = " ".join(texts[0].casefold().split())
+    # Dabarov dvojezični omot razlučujemo od običnog rada koji citira URN.
+    if not (re.search(r"permanent link\s*/\s*trajna poveznica:\s*https?://urn\.nsk\.hr/urn:nbn:hr:", cover)
+            and re.search(r"download date\s*/\s*datum preuzimanja:", cover)
+            and re.search(r"repository\s*/\s*repozitorij:", cover)):
+        return set()
+    skip = {0}
+    for i, text in enumerate(texts[1:], 1):
+        # Broj stranice može biti u zaglavlju. Spomen u tekstu ili retku sadržaja
+        # nije naslov. Ne odbacuj naknadne priloge samo zbog redoslijeda.
+        lines = (line.strip() for line in text.splitlines() if line.strip())
+        title = next(lines, "")
+        if re.fullmatch(r"(?:[0-9]+|[ivxlcdm]+)", title, re.I):
+            title = next(lines, "")
+        if re.fullmatch(r"(?:[0-9]+[.)]?\s*)?(?:[žz]ivotopis(?:\s+(?:studenta|studentice|autora|autorice))?|curriculum vitae)\s*:?", title, re.I):
+            skip.add(i)
+    return skip
+
+
 def _pdf_pages(path: Path) -> tuple[list[tuple[int, str | None, str]], str]:
     try:
         from pypdf import PdfReader
@@ -82,15 +123,50 @@ def _pdf_pages(path: Path) -> tuple[list[tuple[int, str | None, str]], str]:
     reader = PdfReader(str(path))
     labels: list[str] = []
     try:
-        labels = list(reader.page_labels or [])
+        # pypdf synthesizes 1..n when the PDF does not define page labels.
+        if "/PageLabels" in reader.trailer["/Root"]:
+            labels = list(reader.page_labels or [])
     except Exception:
         labels = []
+    texts = [page.extract_text() or "" for page in reader.pages]
+    import os
+    engine = "pypdf"
+    if os.getenv("KATEDRA_OCR") == "1" and any(not t.strip() for t in texts):
+        from scan_ocr import recover, MAX_BYTES
+        if path.stat().st_size <= MAX_BYTES:
+            report = recover(path.read_bytes(),texts)
+            if any(row["accepted"] for row in report.get("pages", [])):
+                engine = "pypdf+tesseract"
+    skip = _dabar_non_evidence_pages(texts)
+    # pypdf čita FSB-ovo podnožje odmah nakon zaglavlja. Zadrži broj za
+    # provjeru uzastopnih stranica, ali ne uključuj ga u dokaz.
+    margins = {}
+    if 0 in skip:
+        for i, text in enumerate(texts):
+            match = re.match(
+                r"^\s*[^\n]{2,100}\s+(?:diplomski|završni) rad[ \t]*\r?\n"
+                r"\s*Fakultet strojarstva i brodogradnje[ \t]+(\d+|[IVXLCDM]+)[ \t]*\r?\n",
+                text, re.I)
+            if match:
+                margins[i] = match.group(1)
+                texts[i] = text[match.end():]
+    printed = _printed_labels([f"{margins[i]}\n{text}" if i in margins else text
+                               for i, text in enumerate(texts)])
+    if engine=="pypdf+tesseract":
+        from scan_ocr import printed_run
+        run=printed_run(texts)
+        if run and all(a is None or a==b for a,b in zip(printed,run)):
+            printed=run
     pages: list[tuple[int, str | None, str]] = []
-    for i, page in enumerate(reader.pages, 1):
-        label = labels[i - 1] if i - 1 < len(labels) else None
-        text = page.extract_text() or ""
-        pages.append((i, str(label) if label is not None else None, text))
-    return pages, "pypdf"
+    for i, text in enumerate(texts):
+        if i in skip:
+            continue
+        explicit = str(labels[i]) if i < len(labels) and labels[i] else None
+        label = printed[i] or explicit
+        if printed[i] and explicit and printed[i] != explicit:
+            label = None  # conflicting locators require review
+        pages.append((i + 1, label, text))
+    return pages, engine
 
 
 def _text_pages(path: Path) -> tuple[list[tuple[int, str | None, str]], str]:

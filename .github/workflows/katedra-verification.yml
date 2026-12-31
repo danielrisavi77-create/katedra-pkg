@@ -180,7 +180,10 @@ jobs:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           ANTHROPIC_API_KEY: ${{ steps.auth.outputs.method == 'api' && secrets.ANTHROPIC_API_KEY || '' }}
         run: |
-          python3 katedra-lite/evals/pokreni_trigger.py             --ponavljanja 3             --radnika 3             --timeout 180             --izlaz katedra-lite/evals/trigger_rezultat_ci.json
+          python3 katedra-lite/evals/pokreni_trigger.py \
+            --kartica .claude/skills/katedra-lite/SKILL.md \
+            --ponavljanja 3 --radnika 3 --timeout 180 \
+            --izlaz katedra-lite/evals/trigger_rezultat_ci.json
 
       - name: Upload trigger result
         if: always() && steps.auth.outputs.run_eval == 'true'

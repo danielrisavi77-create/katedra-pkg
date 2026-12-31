@@ -185,7 +185,7 @@ def main(argv: list[str] | None = None) -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     p1 = sub.add_parser("pitanja", help="ispiši pitanja")
-    p1.add_argument("--tip", choices=["seminarski", "esej", "zavrsni", "diplomski"], default=None)
+    p1.add_argument("--tip", choices=["seminarski", "esej", "zavrsni", "diplomski", "specijalisticki", "doktorski"], default=None)
     p1.add_argument("--teza", default=None, help="override; inače se čita iz plan.json")
     p1.add_argument("--json", dest="json_out", action="store_true")
     p1.set_defaults(func=cmd_pitanja)

@@ -21,6 +21,7 @@ import argparse
 import json
 import re
 import statistics as st
+import unicodedata
 import sys
 from collections import Counter
 
@@ -165,6 +166,25 @@ def _poglavlja_docx(putanja):
     return [(n, o) for n, o in pog if o]
 
 
+def ponovljeni_udio(tekst):
+    """Ista mjera kao repeated-share.ts, jednom po pokrivenoj riječi."""
+    s = unicodedata.normalize("NFD", tekst.lower().replace("đ", "d"))
+    niz = re.findall(r"[a-z0-9]+", re.sub(r"[\u0300-\u036f]", "", s))
+    if len(niz) < 400:
+        return 0
+    niz = ["#" if t.isdigit() else t for t in niz]
+    prvi = {}
+    kraj = pokriveno = 0
+    for i in range(len(niz) - 9):
+        kljuc = tuple(niz[i:i+10])
+        if kljuc.count("#") == 10:
+            continue
+        if i - prvi.setdefault(kljuc, i) >= 10:
+            pokriveno += i + 10 - max(kraj, i)
+            kraj = i + 10
+    return pokriveno / len(niz)
+
+
 def analiza(odlomci, naziv="cijeli rad"):
     tekst = " ".join(odlomci)
     rijeci_uk = len(H.rijeci(tekst))
@@ -186,6 +206,7 @@ def analiza(odlomci, naziv="cijeli rad"):
     return {
         "naziv": naziv,
         "rijeci": rijeci_uk,
+        "ponovljeni_udio": ponovljeni_udio(tekst),
         "odlomaka": len(odlomci),
         "recenica": len(rec),
         "kohezija_na_1000": round(na1000, 1),
@@ -210,6 +231,9 @@ def analiza(odlomci, naziv="cijeli rad"):
 def nalazi(a):
     """Vrati listu (razina, poruka, savjet). razina: 'x' greška, '!' upozorenje."""
     out = []
+    if a.get("ponovljeni_udio", 0) >= 0.25:
+        out.append(("!", f"Ponovljeni nizovi od deset riječi nakon ujednačavanja brojki pokrivaju {a['ponovljeni_udio']:.1%} teksta.",
+                    "Usporedive rezultate spoji u tablicu. U tekstu objasni razlike i iznimke."))
     lo, hi = PRAGOVI["kohezija_na_1000"]
     if a["kohezija_na_1000"] < lo:
         out.append(("x", f"kohezija {a['kohezija_na_1000']}/1000 (prag {lo})",

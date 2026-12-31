@@ -8,7 +8,10 @@
     "fpzg.json",
     "overlays/efzg-itup-seminarski.json",
     "overlays/efzg-rfir-seminarski.json",
-    "overlays/efzg-rfir.json"
+    "overlays/efzg-rfir.json",
+    "overlays/fpzg-nacionalna-sigurnost.json",
+    "overlays/fpzg-novinarstvo.json",
+    "overlays/fpzg-politologija.json"
   ],
   "fakulteti": [
     {
@@ -31,9 +34,7 @@
       "aliasi": [
         "FPZG",
         "Fakultet političkih znanosti",
-        "fpzg.unizg.hr",
-        "politologija",
-        "novinarstvo"
+        "fpzg.unizg.hr"
       ],
       "status": "nepotvrdeno",
       "support_tier": "advisory",
@@ -98,6 +99,30 @@
       "source": "fpzg.json"
     },
     {
+      "alias": "fpzg-nacionalna-sigurnost",
+      "context": {
+        "faculty": "fpzg",
+        "programme": "nacionalna-sigurnost"
+      },
+      "source": "overlays/fpzg-nacionalna-sigurnost.json"
+    },
+    {
+      "alias": "fpzg-novinarstvo",
+      "context": {
+        "faculty": "fpzg",
+        "programme": "novinarstvo"
+      },
+      "source": "overlays/fpzg-novinarstvo.json"
+    },
+    {
+      "alias": "fpzg-politologija",
+      "context": {
+        "faculty": "fpzg",
+        "programme": "politologija"
+      },
+      "source": "overlays/fpzg-politologija.json"
+    },
+    {
       "alias": "fpzg.unizg.hr",
       "context": {
         "faculty": "fpzg"
@@ -123,18 +148,28 @@
       "source": "overlays/efzg-itup-seminarski.json"
     },
     {
+      "alias": "nacionalna sigurnost",
+      "context": {
+        "faculty": "fpzg",
+        "programme": "nacionalna-sigurnost"
+      },
+      "source": "overlays/fpzg-nacionalna-sigurnost.json"
+    },
+    {
       "alias": "novinarstvo",
       "context": {
-        "faculty": "fpzg"
+        "faculty": "fpzg",
+        "programme": "novinarstvo"
       },
-      "source": "fpzg.json"
+      "source": "overlays/fpzg-novinarstvo.json"
     },
     {
       "alias": "politologija",
       "context": {
-        "faculty": "fpzg"
+        "faculty": "fpzg",
+        "programme": "politologija"
       },
-      "source": "fpzg.json"
+      "source": "overlays/fpzg-politologija.json"
     },
     {
       "alias": "Poslovna ekonomija",

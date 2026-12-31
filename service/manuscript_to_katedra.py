@@ -21,7 +21,7 @@ from typing import Any
 from pack_profile import resolved_profile_from_hint
 
 KIND_ORDER = {"frontmatter": 0, "chapter": 1, "conclusion": 2, "references": 3}
-WORK_TYPE = {"s": "seminarski", "z": "zavrsni", "d": "diplomski"}
+WORK_TYPE = {"s": "seminarski", "z": "zavrsni", "d": "diplomski", "p": "specijalisticki", "r": "doktorski"}
 
 
 def slug(text: str, fallback: str = "poglavlje") -> str:
@@ -224,7 +224,9 @@ def write_katedra(manuscript: dict[str, Any], project_root: str, profile_hint: d
     os.makedirs(pogl, exist_ok=True)
 
     meta = manuscript.get("meta") or {}
-    tip = WORK_TYPE.get(manuscript.get("workType", "d"), "diplomski")
+    tip = WORK_TYPE.get(manuscript.get("workType"))
+    if not tip:
+        raise ValueError("Nepoznata ili izostavljena vrsta rada")
     profil = resolved_profile_from_hint(profile_hint, unit_id=meta.get("unitId") or "nepoznato", tip=tip)
     with open(os.path.join(kat, "resolved_profile.json"), "w", encoding="utf-8") as f:
         json.dump(profil, f, ensure_ascii=False, indent=1)
@@ -233,7 +235,7 @@ def write_katedra(manuscript: dict[str, Any], project_root: str, profile_hint: d
     cmd = [sys.executable, os.path.join(scripts_dir, "stanje_init.py"), "--project-root", project_root,
            "--mod", "novi-rad", "--tip", tip, "--tema", manuscript.get("title") or "(bez naslova)",
            "--fakultet", profil["slug"], "--fakultet-izvan-registryja", profil["slug"],
-           "--citatni-stil", profil["citiranje"]["stil"],
+           "--citatni-stil", profil["citiranje"]["stil"] or "nepoznato",
            "--ogranicenje", ogranicenje or "profil je Lektina projekcija (katedra-pack); tehničku usklađenost potvrđuje Lekta",
            "--force"]
     if meta.get("mentor"):

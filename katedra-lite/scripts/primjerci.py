@@ -377,7 +377,7 @@ def main(argv=None) -> int:
     u = sub.add_parser("upisi", help="izmjeri i upiši u .katedra/primjerci.json")
     u.add_argument("rad")
     u.add_argument("--vrsta", required=True,
-                   choices=("seminarski", "zavrsni", "diplomski"))
+                   choices=("seminarski", "zavrsni", "diplomski", "specijalisticki", "doktorski"))
     u.add_argument("--izvor", required=True,
                    help="odakle je rad (repozitorij, mentor, odsjek + godina)")
     u.add_argument("--id")

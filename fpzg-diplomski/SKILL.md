@@ -1,6 +1,6 @@
 ---
 name: fpzg-diplomski
-description: "Izrada predajnog .docx-a po kućnom stilu FPZG-a iz markdown rukopisa: unakrsne reference, numeracija stranica, popisi prikaza, fusnote, grafikoni. Aktiviraj za završni/diplomski na FPZG-u ('sredi formatiranje po FPZG-u', 'predajna verzija', 'popis tablica') ili kad katedra-lite u modu 2/6 ima profil fpzg. Ne za druge fakultete. v2.4.6."
+description: "Izrada predajnog .docx-a po kućnom stilu FPZG-a iz markdown rukopisa: unakrsne reference, numeracija stranica, popisi prikaza, fusnote, grafikoni. Aktiviraj za završni/diplomski na FPZG-u ('sredi formatiranje po FPZG-u', 'predajna verzija', 'popis tablica') ili kad katedra-lite u modu 2/6 ima profil fpzg. Ne za druge fakultete. v2.4.7."
 compatibility: "Python 3.11+, python-docx, pandas, numpy, matplotlib, scipy. Za render i provjeru prijeloma: pandoc, LibreOffice, Poppler (pdftotext, pdfinfo, pdftoppm). Font Liberation Serif (metrički istovjetan Times New Romanu)."
 metadata:
   version: "1.2.0"
@@ -17,11 +17,10 @@ metadata:
 Katedra piše rad. Ovaj skill ga **proizvodi**: pretvara markdown u .docx koji izgleda
 kao rad koji je na FPZG-u već obranjen, i to bez ručnog diranja u Wordu.
 
-> **Odakle pravila.** Kućni stil ovdje nije izveden iz čitanja Uputa nego iz
-> **obranjenog diplomskog rada** s istog studija. Kad se Upute i obranjeni rad
-> razilaze, obranjeni rad ima prednost, a razlika se izrijekom bilježi. Upute su
-> na nekim mjestima nepotpune (margine u njima uopće ne stoje), pa je rad koji je
-> prošao jedini pouzdan dokaz o tome što se doista prihvaća.
+> **Primjena predloška.** Aktualne upute studija imaju prednost pred kućnim stilom
+> izvedenim iz obranjenog rada. Primjeri iz politologije razlikuju se i po položaju
+> sažetaka (vidi `references/struktura.md`). Strukturu argumenta odaberi prema
+> istraživačkom pitanju (`katedra-lite/references/glas_fpzg.md`, §1.1).
 
 ## Kada NE koristiti
 
@@ -179,8 +178,9 @@ tekstu Upute izrijekom zabranjuju.
 
 ## Ugradnja u katedru
 
-0. **Skill `replikacija-pspp`** mora biti instaliran ako rad ima empirijski dio;
-   ovaj skill statističke priloge ne radi sam, samo ih uklapa u kućni stil.
+0. **Skill `replikacija-pspp`** koristi za neovisnu provjeru vlastitih statističkih
+   izračuna. Interpretacija djela i kvalitativna analiza dokumenata bez takvih
+   izračuna ne zahtijevaju PSPP.
 1. **Overlay** `assets/fpzg-diplomski.json` → `katedra/references/fakulteti/overlays/`.
    Nosi format i strukturu izvedene iz obranjenog rada. Overlay smije spustiti
    status, nikad ga podići — promocija profila ide kroz readiness gate.

@@ -22,7 +22,8 @@ if HERE not in sys.path:
 from context import resolve_state_dir  # noqa: E402
 
 SCHEMA_VERSION = 1
-BIG_WORKS = {"zavrsni", "diplomski"}
+BIG_WORKS = {"zavrsni", "diplomski", "specijalisticki", "doktorski"}
+WORK_TYPES = ("seminarski", "zavrsni", "diplomski", "esej", "specijalisticki", "doktorski")
 
 
 def perspective_path(kat: str | os.PathLike[str]) -> Path:
@@ -153,7 +154,7 @@ def main() -> int:
     p.add_argument("--evidence-id", action="append", default=[])
 
     p = sub.add_parser("validate")
-    p.add_argument("--work-type", choices=["seminarski", "zavrsni", "diplomski", "esej"], default=None)
+    p.add_argument("--work-type", choices=WORK_TYPES, default=None)
     sub.add_parser("show")
 
     args = ap.parse_args()

@@ -41,6 +41,32 @@ Zabranjene prazne fraze i prazni šavovi: `pisanje.md` §3. Struktura uvoda, raz
 zaključka: `pisanje.md` §1.4. Radni modovi (SEMINAR / DIPLOMSKI / BRUTAL PRECISION):
 `pisanje.md` §3.1.
 
+### 1.1. Politologija — kako dokazati odgovor
+
+U pisanju i reviziji odaberi postupak prema pitanju i dostupnoj građi. Zabilježi ga
+u uvodu. Ovo su preporuke za argumentaciju izvedene iz primjera prakse. Za formalne
+zahtjeve vrijede aktualne upute studija.
+
+* **Politička teorija.** Ako se pita kako se odnos pojmova mijenja kroz djela,
+  odredi korpus, izdanja i razlog njihova odabira. Za svako djelo poveži citirano
+  mjesto i stranicu s vlastitim tumačenjem. Usporedi ga s konkurentskim čitanjem.
+  U zaključku navedi gdje se značenje promijenilo i koji ulomak otežava takav zaključak.
+  [Šimić, 2023](https://urn.nsk.hr/urn:nbn:hr:114:575847) prati pravo i moć kroz
+  Neumannova djela te razlaže političku slobodu na pravni, spoznajni i voljni element
+  (fizičke stranice PDF-a 4–6 i 29–30).
+* **Analiza javne politike.** Ako se pita kako se mjera provodi ili koliko je učinkovita,
+  odredi razdoblje, nadležnog aktera i instrument. Razdvoji pravni mandat, dokumentiranu
+  provedbu i mjerljiv ishod. Za tvrdnju o učinku traži pokazatelj, usporednu osnovu
+  i alternativno objašnjenje. Ako ih nema, ograniči zaključak na dokumentiranu provedbu.
+  [Muratović, 2025](https://urn.nsk.hr/urn:nbn:hr:114:957495) povezuje šengenski okvir,
+  hrvatske mjere i suradnju s Frontexom (fizičke stranice PDF-a 7–9 i 32–37).
+  Nabava opreme potvrđuje ulaganje. Procjena promjene sigurnosti traži zaseban dokaz.
+
+Kod kombiniranog pitanja primijeni oba postupka na odgovarajuće tvrdnje. U radu
+koji se temelji na čitanju tekstova ili dokumenata ne izmišljaj anketu, uzorak
+ispitanika, statističke hipoteze ni rezultate. U rad prenesi izvore koje je autor
+stvarno koristio. Ovi primjeri služe za izbor postupka.
+
 ## 2. Citatni dijalekt FPZG-a
 
 Oblik dolazi iz profila (`references/fakulteti/fpzg.json` → `citiranje`), ne iz
@@ -152,3 +178,21 @@ Za rad s profilom `fpzg` prije nego što potpoglavlje proglasiš napisanim:
 - [ ] Nula šablonskih konstrukcija iz §6 (n-gram provjera ako predložak postoji)?
 - [ ] Propisi: prvi citat puni naziv + NN + kratica; NN brojevi potvrđeni ili pod `[PROVJERI NN BR.]`?
 - [ ] Nijedan izvor iz §5?
+
+### Granice dokaza u politološkoj analizi
+
+Za svaku usporedbu zabilježi jedinicu analize, vremenski raspon i zajedničko pitanje. Navedi i nalaz koji otežava vlastito tumačenje. Filmski prizor potkrepljuje čitanje filma. Za tvrdnje o recepciji trebaju podaci o publici. Za politički program razdvoji namjeru, donesenu mjeru i izmjereni učinak. Ako izvorni tekst poznaješ preko komentatora, navedi posredno citiranje.
+
+Uz broj sudionika navedi izvor i fazu istraživanja. Ako se dva izvještaja razlikuju, prikaži oba podatka i provjeri broje li pozvane, prisutne ili obrađene odgovore. Nepoznato objašnjenje ostavi otvorenim. Za političko znanje razlikuj rezultat testa od samoprocjene. Bez podataka za traženu populaciju iznesi ograničenje i doseg sekundarne analize.
+
+Za svaku ključnu tvrdnju zabilježi uporište u tekstu izvora. Dostupna adresa, identitet bibliografske jedinice i potpora tvrdnji tri su zasebne provjere.
+
+Prije pisanja uvoda fiksiraj predmet, problem, cilj i doseg. Obrazloži izbor građe i redoslijed analize. U filmskoj usporedbi navedi razdoblja i pravilo izbora za obje strane, a uz svako djelo vrstu dostupne građe. U pojmovnoj analizi razgraniči inačice pojma prije odabira slučajeva. Ako pitanje traži iskustvo sudionika, propisi i izvještaji o radu organizacija mogu objasniti institucionalni okvir. Za odgovor o iskustvu treba odgovarajuća građa.
+
+Na prijelazu iz jednoga slučaja u drugi imenuj konkretan nalaz iz prethodnog slučaja. Objasni što sljedeći slučaj može potvrditi ili osporiti. Ako se pojedini zaključak promijeni izostavljanjem jedne čestice upitnika, prikaži obje procjene, provjeri je li čestica zadržala isto značenje i obrazloži kriterij isključenja. Ne povećavaj broj veznika samo da bi dosegnuo stilski prag.
+
+### Granice dokaza u politologiji
+
+Uz svaku činjeničnu tvrdnju zabilježi odlomak i lokator iz istog izdanja. Kad citiraš više izvora, provjeri svaki zasebno. Ako svaki podupire samo dio tvrdnje, razdvoji rečenicu i pridruži citate odgovarajućim dijelovima. Razlikuj tiskanu stranicu i redni broj lista u PDF-u, datum događaja i objave te datum nastanka datoteke i godinu izdanja. Kod zapisnika navedi datum sjednice, a kod propisa broj NN i članak.
+
+Iz scenarija se ne može zaključiti kako je publika primila film. Dob sudionika nije mjera iskustva. Za svaku stopu provjeri populaciju, nazivnik i razdoblje. Vlastitu interpretaciju razdvoji od nalaza autora, a neprovedenu provjeru od rezultata.

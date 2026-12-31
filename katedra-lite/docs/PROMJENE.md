@@ -1,3 +1,11 @@
+# v2.4.7 — provjere i usklađivanje s Lektom
+
+* Instalacija koristi Gitove vjerodajnice izvan URL-a i kartica. Sinkronizacija odbija adresu s ugrađenom vjerodajnicom.
+* Provjera predaje odbija nepotpune izvještaje. Web i servis dijele popis očekivanih koraka.
+* Profil za provjeru rada zadržava izvornu oznaku citatnog stila i jednostrane granice opsega.
+* Za FPZG se rasponi razrješavaju prema studiju. Politologija koristi čl. 9. Pravilnika iz 2022. Raspon od 10.000 do 15.000 riječi uključuje rad s 13.000 riječi.
+* Mjerenje usmjeravanja ima četiri nova upita, bilježi verziju kartice i model te odvaja propuštene od pogrešnih aktivacija.
+
 # v2.4.6 — učenje sa seminara VMMK Knin (SHEIN, Marketing i poslovna komunikacija, 19. 12. 2026.)
 
 Sesija: seminarski „Analiza poslovnog modela i konkurentske strategije poduzeća SHEIN …”, vođen ručno po rad-orchestrator 1a, python-docx graditelj mimo rad-docx. Korisnica je nakon prve isporuke tražila šest rundi ispravaka formata, dvije runde slika, ispravak brojeva na shemi i čišćenje metapodataka. Ograda: `scripts/tests/test_ucenje_2026_12_19_shein.py` u `bin/testovi.sh`, **0/1 (iznimka) → 6/6**.

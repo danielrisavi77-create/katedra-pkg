@@ -226,7 +226,31 @@ def main():
     check("R69b: ukupna točnost nema lažnih 0/1 kad nema mjerenja",
           izv_q.get("izmjereno_pitanja") == 0 and izv_q.get("tocnost") is None, izv_q)
 
-    pt.subprocess.run = stari
+    check("Neizmjerena pitanja nisu propuštene aktivacije",
+          izv_q["propustene_aktivacije"] == izv_q["pogresne_aktivacije"] == 0)
+    with open(skup_q, "w", encoding="utf-8") as f:
+        _js.dump([{"query": "rad", "should_trigger": True},
+                  {"query": "poruka", "should_trigger": False}], f)
+    kartica = pt.OVDJE.parent / "SKILL.md"
+    pt.shutil.which = lambda ime: "/put/do/claude"
+    pt.subprocess.run = LazniNiz([
+        LazniIzlaz(_js.dumps({"type": "assistant", "message": {"model": "primjer", "content": []}})),
+        LazniIzlaz(pogodak)])
+    sys.argv = ["pokreni_trigger.py", "--skup", skup_q, "--izlaz", izlaz_q,
+                "--kartica", str(kartica), "--radnika", "1", "--tiho"]
+    try:
+        kod = pt.main()
+    finally:
+        sys.argv = stari_argv
+        pt.shutil.which = stara_which3
+        pt.subprocess.run = stari
+    with open(izlaz_q, encoding="utf-8") as f:
+        izv = _js.load(f)
+    check("Pogrešna i propuštena aktivacija su zasebni brojači",
+          kod == 1 and izv["propustene_aktivacije"] == izv["pogresne_aktivacije"] == 1)
+    check("Izvještaj označava karticu, pitanja i model",
+          izv["modeli_opazeni"] == ["primjer"] and izv["kartica"]["verzija"]
+          and len(izv["skup_sha256"]) == len(izv["kartica"]["sha256"]) == 64)
     print("=" * 70)
     print("REZULTATI TESTOVA: %d/%d prošlo"
           % (len(SVE) - len(PALO), len(SVE)))
