@@ -1,6 +1,6 @@
 ---
 name: katedra-lite
-description: "Katedra Lite (Lightskill) za akademske radove na hrvatskom: plan, pisanje, skraćivanje rada, audit, provjera citata prema literaturi, mentorovi komentari i usporedba verzija, provjeri metapodatke ovog .docx-a prije slanja, provjera jesu li hipoteze u radu presuđene, proturječja među dijelovima rada, obrana, predaja, povratak iz Worda. Quick path za male zahvate nad danim tekstom, full path za završne/diplomske, izvore, brojke i predaju. Stanje u .katedra/, motori u satelitima. v2.4.7."
+description: "Katedra Lite (Lightskill) za akademske radove na hrvatskom: plan, pisanje, skraćivanje rada na dopušteni broj stranica, audit, provjera citata prema literaturi, mentorovi komentari i usporedba verzija, provjeri metapodatke ovog .docx-a prije slanja, provjera jesu li hipoteze u radu presuđene, proturječja među dijelovima rada, obrana, predaja, povratak iz Worda. Quick path za male zahvate nad danim tekstom, full path za završne/diplomske, izvore, brojke i predaju. v2.4.8."
 ---
 
 # KATEDRA-LITE — thin router za akademske radove

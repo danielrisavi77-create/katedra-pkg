@@ -1,3 +1,8 @@
+# v2.4.7 — dva lažna nalaza u provjeri predaje (Libertas seminarski, 10. 11. 2026.)
+
+* **Kvar 31 — naslov popisa s rednim brojem.** Granica popisnog dijela dopušta „9. POPIS TABLICA" (kao što `KRAJ_TIJELA` već dopušta „8. LITERATURA"). Stvarni rad: `❌ GREŠKE (1)` → `✅ nijedna greška`. Granica: provjerava se samo tekst naslova, ne stil.
+* **Kvar 32 — efektivni prored.** `_efektivno()` razrješava odlomak → stil → bazni stil → `pPrDefault`. Upozorenje „prored nije zadan" na radu s 1,5 u stilu nestaje; krivi prored u stilu sada je greška. Ograda `scripts/tests/test_provjeri_predaju_popis.py` (9 testova). Iz recenzije PR-a #73 dodano: stavka statičnog sadržaja nije granica popisa, a lanac baznih stilova prati se po `style_id`.
+
 # v2.4.6 — sheme i grafikoni uređivi u Wordu (VMMK Knin, SHEIN, 19. 12. 2026.)
 
 * **`scripts/prikazi_word.py`** (novo) — `shema_bmc`, `shema_proces` (Word tablice), `oznaka_grafikona` + `ugradi_grafikone` (izvorni Word grafikoni s ugrađenom tablicom), `hr_broj`. Korisnica je dvije runde matplotlib slika odbila i izabrala „uređivo u Wordu”.
