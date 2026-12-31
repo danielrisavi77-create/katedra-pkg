@@ -54,12 +54,12 @@ def test_work_label_cannot_override_evidence(changes):
 
 
 def test_offline_review_export_and_scoping(tmp_path):
-    (tmp_path/"editions.json").write_text(json.dumps({candidate["url"]: data}))
+    (tmp_path/"editions.json").write_text(json.dumps({candidate["url"]: data}), encoding="utf-8")
     out = tmp_path/"books.json"
     assert not be.reconcile_books([row], [dict(candidate, work="other.json")], tmp_path, out, True)
-    assert json.loads((tmp_path/"books-review.json").read_text())[0]["reason"] == "no_book_candidates"
+    assert json.loads((tmp_path/"books-review.json").read_text(encoding="utf-8"))[0]["reason"] == "no_book_candidates"
     assert not be.reconcile_books([row], [dict(candidate, authors="Ivo Horvat")], tmp_path, out, True)
-    review = json.loads((tmp_path/"books-review.json").read_text())[0]
+    review = json.loads((tmp_path/"books-review.json").read_text(encoding="utf-8"))[0]
     assert review["suggestions"][0]["yearMatch"] and not review["suggestions"][0]["authorMatch"]
     with pytest.raises(ValueError):
         be.reconcile_books([row, row], [candidate], tmp_path, out, True)
@@ -80,7 +80,7 @@ def test_quota_persists_and_no_arbitrary_addresses(tmp_path, monkeypatch):
     for _ in range(2):
         be.collect(batch, tmp_path, include_review=True)
     assert attempted == [candidate["url"]+"/editions.json?limit=100"]
-    assert json.loads((tmp_path/"limits.json").read_text())["until"] > be.time.time()+200
+    assert json.loads((tmp_path/"limits.json").read_text(encoding="utf-8"))["until"] > be.time.time()+200
 
 
 def test_publisher_in_quotes_needs_complete_field():

@@ -24,7 +24,7 @@ def test_completed_index_and_checkpoint(tmp_path):
     with gzip.open(path, "wt", encoding="utf-8") as file:
         json.dump(dict(version=1, harvestedAt=CHECKED, records=[ROW, *invalid]), file)
     state = tmp_path / "state.json"
-    state.write_text(json.dumps(dict(records={"99": ROW}, current={"set": "journal:4"}, done=[])))
+    state.write_text(json.dumps(dict(records={"99": ROW}, current={"set": "journal:4"}, done=[])), encoding="utf-8")
     for paths in [[path], [state], [path, state]]:
         rows = local.collect(paths)
         assert [x["title"] for x in rows] == ["City", "Grad"]
@@ -72,7 +72,7 @@ def test_html_cache_digest_and_names(tmp_path):
     path.write_bytes(html)
     manifest = tmp_path / "downloads.json"
     manifest.write_text(json.dumps({ROW["url"]: dict(url=ROW["url"], file="old/"+path.name,
-        kind="HTML", status=200, sha256=hashlib.sha256(html).hexdigest(), checkedAt=CHECKED)}))
+        kind="HTML", status=200, sha256=hashlib.sha256(html).hexdigest(), checkedAt=CHECKED)}), encoding="utf-8")
     row, = local.collect(caches=[manifest])
     assert (row["title"], row["authors"], row["year"]) == ("D & E", "Amy Long", "2012")
     path.write_bytes(html+b" ")

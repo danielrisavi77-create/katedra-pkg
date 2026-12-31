@@ -65,7 +65,7 @@ class TestNsk(unittest.TestCase):
             file=cache/(nsk.sha(url.encode())+'.xml')
             file.write_bytes(MARC)
             info={url:dict(file=file.name,sha256=nsk.sha(MARC),status=200,checkedAt='2026-01-01T10:00:00Z')}
-            (cache/'requests.json').write_text(json.dumps(info))
+            (cache/'requests.json').write_text(json.dumps(info), encoding="utf-8")
             verified=nsk.collect(rows,cache,offline=True)
             [item],_=nsk.replay(rows,cache,verified)
             self.assertEqual(item['original'],self.row['original'])

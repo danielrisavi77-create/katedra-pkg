@@ -111,7 +111,7 @@ def run(directory, out, hosts, skip, articles=None):
     out.mkdir(parents=True, exist_ok=False)
     groups = {}
     for path in sorted(directory.glob("*.json")):
-        for s in json.loads(path.read_text())["sources"]:
+        for s in json.loads(path.read_text(encoding="utf-8"))["sources"]:
             url = s.get("urlOrDoi") or s.get("url") or ""
             if url not in skip and (allowed(url, hosts) or allowed(url, articles, True)):
                 groups.setdefault(urlsplit(url).hostname, set()).add(url)
@@ -133,8 +133,8 @@ def run(directory, out, hosts, skip, articles=None):
     with ThreadPoolExecutor(max_workers=4) as pool:
         results = {u:v for batch in pool.map(download, groups.values()) for u,v in batch.items()}
     docs = {u:v for u,v in results.items() if isinstance(v, dict)}
-    (out/"docs.json").write_text(json.dumps(docs, ensure_ascii=False))
-    (out/"log.json").write_text(json.dumps({u:"ok" if u in docs else v for u,v in results.items()}))
+    (out/"docs.json").write_text(json.dumps(docs, ensure_ascii=False), encoding="utf-8")
+    (out/"log.json").write_text(json.dumps({u:"ok" if u in docs else v for u,v in results.items()}), encoding="utf-8")
     return len(docs)
 
 
@@ -146,6 +146,6 @@ if __name__ == "__main__":
     p.add_argument("--skip", type=Path)
     p.add_argument("--article-hosts", type=Path)
     args = p.parse_args()
-    print(run(args.directory, args.out, set(args.approved_hosts.read_text().split()),
-              json.loads(args.skip.read_text()) if args.skip else {},
-              set(args.article_hosts.read_text().split()) if args.article_hosts else set()))
+    print(run(args.directory, args.out, set(args.approved_hosts.read_text(encoding="utf-8").split()),
+              json.loads(args.skip.read_text(encoding="utf-8")) if args.skip else {},
+              set(args.article_hosts.read_text(encoding="utf-8").split()) if args.article_hosts else set()))

@@ -161,7 +161,7 @@ class Catalog:
         self.by_title = defaultdict(list)
         self.registry = {}
         for file in catalogs:
-            for c in json.loads(file.read_text()):
+            for c in json.loads(file.read_text(encoding="utf-8")):
                 if not safe(c):
                     continue
                 if "work" in c or "id" in c:
@@ -216,11 +216,11 @@ class Catalog:
 
 def run(directory, files, out, baseline=None):
     cat = Catalog(files)
-    registry = json.loads(baseline.read_text()) if baseline else {}
+    registry = json.loads(baseline.read_text(encoding="utf-8")) if baseline else {}
     rows = []
     for path in sorted(directory.glob("*.json")):
         seen = set()
-        manuscript = json.loads(path.read_text())
+        manuscript = json.loads(path.read_text(encoding="utf-8"))
         recovered = hints(manuscript)
         for src in manuscript["sources"]:
             if not src.get("id") or src["id"] in seen:
@@ -242,7 +242,7 @@ def run(directory, files, out, baseline=None):
                     registry.setdefault(key, cat.registry[key])
     out.mkdir(parents=True, exist_ok=False)
     for name, value in (("discovery", rows), ("registry", registry)):
-        (out / (name+".json")).write_text(json.dumps(value, ensure_ascii=False, indent=2))
+        (out / (name+".json")).write_text(json.dumps(value, ensure_ascii=False, indent=2), encoding="utf-8")
     return rows
 
 
@@ -269,10 +269,10 @@ def public_catalogs(directory, catalogs, cache):
     files = [*catalogs, *collect(directory, cache)]
     extra = cache / "extra-crossref.json"
     pause = cache / "crossref-cache" / "retry-after.json"
-    if not pause.exists() or json.loads(pause.read_text())["until"] <= time.time():
+    if not pause.exists() or json.loads(pause.read_text(encoding="utf-8"))["until"] <= time.time():
         with TemporaryDirectory() as tmp:
             rows = run(directory, files, Path(tmp) / "first-pass")
-            corroborate(rows, json.loads((cache / "crossref.json").read_text()),
+            corroborate(rows, json.loads((cache / "crossref.json").read_text(encoding="utf-8")),
                         cache / "doi-cache", extra)
     if extra.exists():
         files.append(extra)

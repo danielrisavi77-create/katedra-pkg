@@ -131,7 +131,7 @@ def discover(folder, out, provider):
     cache=out/(provider+'-cache')
     cache.mkdir(parents=True,exist_ok=True)
     state_path=cache/'limits.json'
-    state=json.loads(state_path.read_text()) if state_path.exists() else {}
+    state=json.loads(state_path.read_text(encoding="utf-8")) if state_path.exists() else {}
     lookup={}
     missing=[]
     for f in sorted(folder.glob('*.json')):

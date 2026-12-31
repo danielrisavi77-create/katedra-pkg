@@ -113,7 +113,7 @@ def test_offline_manuscript_keeps_actual_evidence_url(tmp_path):
     page = reader.cache / (oa.digest(PUB.encode())+".bin")
     html = ('<html><title>Politics of cooperation</title><meta name="citation_doi" content="'+D+'">'
             '<h1>'+D+'</h1><h2>Introduction</h2><p>'+"content "*2000+'</p><h2>References</h2></html>')
-    page.write_text(html)
+    page.write_text(html, encoding="utf-8")
     oa.save(reader.log, {PUB: dict(url=PUB, host="link.springer.com", file=page.name,
                                     status=200, sha256=oa.digest(page.read_bytes()), kind="HTML",
                                     checkedAt="2026-02-01T00:00:00Z")})
@@ -124,7 +124,7 @@ def test_offline_manuscript_keeps_actual_evidence_url(tmp_path):
         assert doc["textSha256"] == oa.digest(doc["text"].encode())
         assert doc["pages"] == []
         assert "verified" not in doc
-        page.write_text("changed")
+        page.write_text("changed", encoding="utf-8")
         assert not oa.collect(folder, None, [tmp_path/"raw.json"], out, offline=True)
         assert not oa.load(out/"oa-docs.json")
 

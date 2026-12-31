@@ -10,7 +10,7 @@ class Inference:
         from tokenizers import Tokenizer
         self.np = np
         base = Path(path)
-        labels = json.loads((base/'config.json').read_text())['id2label']
+        labels = json.loads((base/'config.json').read_text(encoding="utf-8"))['id2label']
         self.labels = [labels[str(i)].lower() for i in range(3)]
         if set(self.labels) != {'entailment', 'neutral', 'contradiction'}:
             raise ValueError('Unknown inference labels')

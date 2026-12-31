@@ -133,9 +133,9 @@ def main():
     links = reconcile(discovery,caches)
     if args.editions and args.manuscripts:
         from book_editions import edition_link
-        editions=json.loads(args.editions.read_text())
+        editions=json.loads(args.editions.read_text(encoding="utf-8"))
         venues={(f.name,s["id"]):s.get("venue") or "" for f in args.manuscripts.glob("*.json")
-                for s in json.loads(f.read_text())["sources"]}
+                for s in json.loads(f.read_text(encoding="utf-8"))["sources"]}
         links.extend(link for row in discovery if (link:=edition_link(
             row,venues.get((row["work"],row["id"]),""),editions)))
     args.output.parent.mkdir(exist_ok=True,parents=True)

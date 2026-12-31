@@ -65,7 +65,7 @@ class EditionTests(unittest.TestCase):
             p = Path(d)
             (p / "a.json").write_text(
                 json.dumps(dict(sources=[s], sections=[dict(text="private")]))
-            )
+            , encoding="utf-8")
             registry.collect(p, p / "out")
             fetch.assert_not_called()
             fetch.return_value = {"items": [m, dict(m, DOI="10.1234/def")]}

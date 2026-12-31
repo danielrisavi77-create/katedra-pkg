@@ -109,7 +109,7 @@ def review_candidate_documents(results, discovery, documents, manuscripts):
     from manuscript_audit import valid_document
     from document_identity import check_identity
     source_rows = {(p.name,s['id']):s for p in manuscripts.glob('*.json')
-                   for s in json.loads(p.read_text())['sources']}
+                   for s in json.loads(p.read_text(encoding="utf-8"))['sources']}
     pending = {(w['name'],d['id']) for w in results for d in w['discovery'] if d['status']=='unresolved'}
     for row in discovery:
         key = row['work'],row['id']
@@ -268,5 +268,5 @@ if __name__ == '__main__':
         changes = compare_discovery(results,discovery,previous['results'],prior)
     candidates = None
     if args.candidate_documents:
-        candidates = review_candidate_documents(results,discovery,json.loads(args.candidate_documents.read_text()),args.manuscripts)
+        candidates = review_candidate_documents(results,discovery,json.loads(args.candidate_documents.read_text(encoding="utf-8")),args.manuscripts)
     report(results,args.manuscripts,args.out,changes,candidates)

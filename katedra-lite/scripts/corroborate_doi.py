@@ -28,7 +28,7 @@ def corroborate(rows, existing, cache, out):
             if doi not in records:
                 path = cache / (hashlib.sha256(doi.encode()).hexdigest()+".json")
                 if path.exists():
-                    records[doi] = json.loads(path.read_text())
+                    records[doi] = json.loads(path.read_text(encoding="utf-8"))
                 elif not stop:
                     try:
                         raw = read(API + "/" + quote(doi, safe=""))
@@ -57,4 +57,4 @@ def corroborate(rows, existing, cache, out):
 
 if __name__ == "__main__":
     discovery, crossref, cache, out = map(Path, sys.argv[1:])
-    print(len(corroborate(json.loads(discovery.read_text()), json.loads(crossref.read_text()), cache, out)))
+    print(len(corroborate(json.loads(discovery.read_text(encoding="utf-8")), json.loads(crossref.read_text(encoding="utf-8")), cache, out)))

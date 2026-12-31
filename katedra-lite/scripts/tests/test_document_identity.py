@@ -75,21 +75,21 @@ def test_nn_title_alone_cannot_validate_another_version():
 def test_cli_uses_only_trusted_directory(tmp_path):
     doc, source, output = (tmp_path / (s + ".json") for s in ("doc", "src", "out"))
     source.write_text(json.dumps({"sources": [SOURCE, dict(SOURCE, urlOrDoi=DOC["url"],
-                                                           verified=True, document=DOC)]}))
+                                                           verified=True, document=DOC)]}), encoding="utf-8")
     args = ["verify_sources", str(source), "--json", str(output), "--trusted-documents", str(doc)]
     with patch.object(sys, "argv", args), patch.object(v, "_zahtjev") as request:
-        doc.write_text(json.dumps({SOURCE["urlOrDoi"]: DOC}))
+        doc.write_text(json.dumps({SOURCE["urlOrDoi"]: DOC}), encoding="utf-8")
         assert v.main() == 0
-        data = json.loads(output.read_text())
+        data = json.loads(output.read_text(encoding="utf-8"))
         assert data["offline"]
         one, two = data["izvori"]
         assert one["verification"]["identity_verified"]
         assert one["verification"]["claim_support"] == "not_checked"
         assert not two["verification"]["identity_verified"]
         assert two["verification"]["status"] == "unverified"
-        doc.write_text(json.dumps({SOURCE["urlOrDoi"]: dict(DOC, textSha256="b"*64)}))
+        doc.write_text(json.dumps({SOURCE["urlOrDoi"]: dict(DOC, textSha256="b"*64)}), encoding="utf-8")
         assert v.main() == 1
-        doc.write_text("[]")
+        doc.write_text("[]", encoding="utf-8")
         assert v.main() == 2
         request.assert_not_called()
 

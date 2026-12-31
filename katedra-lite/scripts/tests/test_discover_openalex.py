@@ -49,14 +49,14 @@ class Discovery(unittest.TestCase):
         for _ in range(2):
             self.assertEqual(10,d.discover(self.folder,self.out,'openalex'))
         fetch.assert_called_once()
-        data=json.loads((self.out/'openalex.json').read_text())
+        data=json.loads((self.out/'openalex.json').read_text(encoding="utf-8"))
         self.assertEqual({'src-1','src-2'},{r['id'] for r in data})
         first=data[0]
         self.assertEqual('paper.json',first['work'])
         self.assertEqual('10.1234/abc.0',first['doi'])
         self.assertEqual('2021',first['year'])
         self.assertEqual('Ana Horvat; Dino Bilić',first['authors'])
-        log=json.loads((self.out/'openalex-log.json').read_text())
+        log=json.loads((self.out/'openalex-log.json').read_text(encoding="utf-8"))
         self.assertEqual(3,log['eligible'])
         self.assertEqual(1,len(log['missingTitleOrOversize']))
         self.assertEqual('cached',log['attempts'][0]['status'])
@@ -69,7 +69,7 @@ class Discovery(unittest.TestCase):
         for _ in range(2):
             self.assertEqual(0,d.discover(self.folder,self.out,'openaire'))
         fetch.assert_called_once()
-        log=json.loads((self.out/'openaire-log.json').read_text())
+        log=json.loads((self.out/'openaire-log.json').read_text(encoding="utf-8"))
         self.assertGreaterEqual(log['limits']['retryAt'],before+1954)
         self.assertEqual(['deferred','deferred'],[r['status'] for r in log['attempts']])
 
@@ -91,6 +91,6 @@ class Discovery(unittest.TestCase):
         d.save(cache/'limits.json',dict(requests=[d.time.time()-123]*55))
         self.assertEqual(0,d.discover(self.folder,self.out,'openaire'))
         fetch.assert_not_called()
-        log=json.loads((self.out/'openaire-log.json').read_text())
+        log=json.loads((self.out/'openaire-log.json').read_text(encoding="utf-8"))
         self.assertEqual('deferred',log['attempts'][0]['status'])
         self.assertGreater(log['limits']['retryAt'],d.time.time()+3400)

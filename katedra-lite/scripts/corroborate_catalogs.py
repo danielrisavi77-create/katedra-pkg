@@ -38,7 +38,7 @@ def match(source, candidates):
 def process(rows, catalogs):
     index=defaultdict(list)
     for path in catalogs:
-        for c in json.loads(path.read_text()):
+        for c in json.loads(path.read_text(encoding="utf-8")):
             index[c["work"],c["id"]].append(c)
     results=[]
     for row in rows:
@@ -59,6 +59,6 @@ if __name__=="__main__":
     p.add_argument("out",type=Path)
     p.add_argument("catalogs",type=Path,nargs="+")
     args=p.parse_args()
-    matches=process(json.loads(args.repairs.read_text()),args.catalogs)
-    args.out.write_text(json.dumps(matches,ensure_ascii=False,indent=2))
+    matches=process(json.loads(args.repairs.read_text(encoding="utf-8")),args.catalogs)
+    args.out.write_text(json.dumps(matches,ensure_ascii=False,indent=2), encoding="utf-8")
     print(len(matches))

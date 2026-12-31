@@ -17,5 +17,5 @@ git -C "$KATEDRA_PKG" remote set-url origin 'https://tajna@example.org/paket.git
 if out="$(KATEDRA_PKG_URL='' bash "$sync_file" 2>&1)"; then exit 1; fi
 [[ "$out" == *ukloni* && "$out" != *tajna* ]]
 KATEDRA_PKG_URL="$temp/izvor" bash "$sync_file"
-[[ "$(git -C "$KATEDRA_PKG" remote get-url origin)" == "$temp/izvor" ]]
+[[ "$(git -C "$KATEDRA_PKG" remote get-url origin)" -ef "$temp/izvor" ]]
 echo "Git adrese i lokalna sinkronizacija OK"

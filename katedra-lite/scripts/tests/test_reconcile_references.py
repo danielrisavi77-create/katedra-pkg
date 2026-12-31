@@ -54,17 +54,17 @@ def test_report_preserves_scope(tmp_path):
     folder = tmp_path / "sources"
     folder.mkdir()
     original = [dict(source, id=str(i)) for i in range(3)]
-    (folder / "test.json").write_text(json.dumps(dict(sources=original)))
+    (folder / "test.json").write_text(json.dumps(dict(sources=original)), encoding="utf-8")
     discovery, reg, out = [tmp_path / (name+".json") for name in ("disc", "reg", "result")]
     rows = [dict(s, work="test.json", status="review", candidates=[dict(title="Lead")]) for s in original]
     rows[1]["title"] = "Outdated"
-    discovery.write_text(json.dumps(rows))
-    reg.write_text(json.dumps(records(article)))
+    discovery.write_text(json.dumps(rows), encoding="utf-8")
+    reg.write_text(json.dumps(records(article)), encoding="utf-8")
     selected = tmp_path / "review.csv"
-    selected.write_text("a;b;c;d;e;f;g\ntest;0;;;;;\ntest;1;;;;;\ntest;2;;;;;existing\n")
+    selected.write_text("a;b;c;d;e;f;g\ntest;0;;;;;\ntest;1;;;;;\ntest;2;;;;;existing\n", encoding="utf-8")
     output = rr.run(folder, discovery, reg, out, rr.selection(selected))
     assert [r["reason"] for r in output] == ["unique_journal", "stale"]
-    assert len(out.with_suffix(".csv").read_text().splitlines()) == 3
+    assert len(out.with_suffix(".csv").read_text(encoding="utf-8").splitlines()) == 3
 
 
 def test_article_number_must_be_explicit_and_unambiguous():

@@ -84,7 +84,7 @@ if __name__ == '__main__':
     for key in ('audit','labels','model','results'):
         parser.add_argument(key,type=Path)
     opt=parser.parse_args()
-    model,tests=train(json.loads(opt.audit.read_text()),json.loads(opt.labels.read_text()))
-    opt.model.write_text(json.dumps(model,indent=2,allow_nan=False))
-    opt.results.write_text(json.dumps(tests,indent=2,allow_nan=False))
+    model,tests=train(json.loads(opt.audit.read_text(encoding="utf-8")),json.loads(opt.labels.read_text(encoding="utf-8")))
+    opt.model.write_text(json.dumps(model,indent=2,allow_nan=False), encoding="utf-8")
+    opt.results.write_text(json.dumps(tests,indent=2,allow_nan=False), encoding="utf-8")
     print(Counter((s['reference'],s['label']) for s in tests))

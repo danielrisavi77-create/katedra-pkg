@@ -71,8 +71,8 @@ def evidence_for(source, ledger, rows):
 
 
 def preflight(kat):
-    plan=json.loads((kat/"plan.json").read_text())
-    refs=json.loads((kat/"izvori.json").read_text())
+    plan=json.loads((kat/"plan.json").read_text(encoding="utf-8"))
+    refs=json.loads((kat/"izvori.json").read_text(encoding="utf-8"))
     if refs.get("alat")!="verify_sources" or refs.get("schema_version")!=1:
         raise ValueError("invalid verification report")
     sources={}

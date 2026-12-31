@@ -404,6 +404,6 @@ if __name__ == "__main__":
     for name in ("target", "registry", "books", "editions", "output"):
         cli.add_argument(name, type=Path)
     args = cli.parse_args()
-    result = run(*(json.loads(p.read_text()) for p in (args.target, args.registry, args.books, args.editions)))
-    args.output.write_text(json.dumps(result, indent=2, ensure_ascii=False)+"\n")
+    result = run(*(json.loads(p.read_text(encoding="utf-8")) for p in (args.target, args.registry, args.books, args.editions)))
+    args.output.write_text(json.dumps(result, indent=2, ensure_ascii=False)+"\n", encoding="utf-8")
     print(len(result))

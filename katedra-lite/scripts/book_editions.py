@@ -18,7 +18,7 @@ def collect(rows, cache, include_review=False):
                    and re.fullmatch(r"https://openlibrary\.org/works/OL[1-9]\d*W", h["url"])})
     cache.mkdir(exist_ok=True, parents=True)
     pause = cache/"limits.json"
-    until = json.loads(pause.read_text())["until"] if pause.exists() else 0
+    until = json.loads(pause.read_text(encoding="utf-8"))["until"] if pause.exists() else 0
     data = {}
     stopped = time.time() < until
     for url in keys:
@@ -39,7 +39,7 @@ def collect(rows, cache, include_review=False):
             except (OSError,ValueError):
                 continue
         if dest.exists():
-            data[url]=json.loads(dest.read_text())
+            data[url]=json.loads(dest.read_text(encoding="utf-8"))
     save(cache/"editions.json",data)
     return data
 
@@ -214,7 +214,7 @@ def reconcile_books(rows, catalog, cache, out, offline=False):
         if key in keys and hit.get("provider") == "openlibrary":
             grouped[key].append(hit)
     if offline:
-        data = json.loads((cache / "editions.json").read_text())
+        data = json.loads((cache / "editions.json").read_text(encoding="utf-8"))
     else:
         data = collect([{"candidates": hits} for hits in grouped.values()], cache, include_review=True)
     links, report = [], []
@@ -244,10 +244,10 @@ if __name__ == "__main__":
     p.add_argument("--out", type=Path, help="Proven edition links (separate from the input catalogue)")
     p.add_argument("--offline", action="store_true")
     args = p.parse_args()
-    rows = json.loads(args.discovery.read_text())
+    rows = json.loads(args.discovery.read_text(encoding="utf-8"))
     if args.catalog or args.out or args.offline:
         if not args.catalog or not args.out or args.catalog.resolve() == args.out.resolve():
             p.error("Supply --catalog and a separate --out")
-        print(len(reconcile_books(rows, json.loads(args.catalog.read_text()), args.cache, args.out, args.offline)))
+        print(len(reconcile_books(rows, json.loads(args.catalog.read_text(encoding="utf-8")), args.cache, args.out, args.offline)))
     else:
         collect(rows, args.cache)

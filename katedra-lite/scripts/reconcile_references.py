@@ -310,15 +310,15 @@ def selection(path):
 def run(directory, discovery, registry, output, selected=None):
     sources = {}
     for p in directory.glob("*.json"):
-        for s in json.loads(p.read_text())["sources"]:
+        for s in json.loads(p.read_text(encoding="utf-8"))["sources"]:
             key = p.name, s["id"]
             if key in sources:
                 raise ValueError(f"duplicate manuscript reference {key}")
             sources[key] = s
-    index = index_registry(json.loads(registry.read_text()))
+    index = index_registry(json.loads(registry.read_text(encoding="utf-8")))
     rows = []
     seen = set()
-    for entry in json.loads(discovery.read_text()):
+    for entry in json.loads(discovery.read_text(encoding="utf-8")):
         key = entry["work"], entry["id"]
         if selected is not None and key not in selected:
             continue
@@ -348,7 +348,7 @@ def run(directory, discovery, registry, output, selected=None):
     if selected is not None and selected != seen:
         raise ValueError("Selected items missing from discovery export")
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(json.dumps(rows, ensure_ascii=False, indent=2)+"\n")
+    output.write_text(json.dumps(rows, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
     with output.with_suffix(".csv").open("w", encoding="utf-8-sig", newline="") as file:
         writer = csv.writer(file, delimiter=";")
         writer.writerow(["Rad", "Izvor", "Postupak", "Razlog", "Razlog iz pretrage", "Autor", "Naslov", "Godina",

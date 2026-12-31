@@ -39,10 +39,10 @@ def test_deduplicate_and_stop(monkeypatch, tmp_path):
 
     monkeypatch.setattr(pdf,"fetch",fail)
     urls = ["https://example.org/"+x+".pdf" for x in "aabc"]
-    (tmp_path/"a.json").write_text(json.dumps({"sources":[{"url":u} for u in urls]}))
+    (tmp_path/"a.json").write_text(json.dumps({"sources":[{"url":u} for u in urls]}), encoding="utf-8")
     assert pdf.run(tmp_path,tmp_path/"out",{"example.org"},{urls[-1]})==0
     assert seen == urls[:1]
-    assert json.loads((tmp_path/"out/log.json").read_text())[urls[2]]=="deferred"
+    assert json.loads((tmp_path/"out/log.json").read_text(encoding="utf-8"))[urls[2]]=="deferred"
 
 
 def test_primary_article_only_when_title_matches():

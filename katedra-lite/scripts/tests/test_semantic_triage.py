@@ -38,7 +38,7 @@ class TestScreen(unittest.TestCase):
 
     def test_supplied_profile_excludes_each_work(self):
         path=Path(__file__).resolve().parents[2]/'evals/semantic/fpzg-pilot-v1.json'
-        profile=json.loads(path.read_text())
+        profile=json.loads(path.read_text(encoding="utf-8"))
         self.assertEqual(6,len(profile['heldOut']))
         for name,fold in profile['heldOut'].items():
             self.assertEqual(set(profile['trainingWorks'])-{name},set(fold['trainingWorks']))

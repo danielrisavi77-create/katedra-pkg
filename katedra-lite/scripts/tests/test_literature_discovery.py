@@ -18,12 +18,12 @@ c = dict(src, authors="Ana Župan", year="2020", doi=doi, provider="crossref", w
 
 def test_scoped_dedupe_and_ambiguous(tmp_path):
     p = tmp_path / "cat.json"
-    p.write_text(json.dumps([c, c]))
+    p.write_text(json.dumps([c, c]), encoding="utf-8")
     cat = ld.Catalog([p])
     assert cat.search("a.json", src)["status"] == "matched"
     assert cat.search("b.json", src)["status"] == "not_found"
     assert cat.search("a.json", dict(src, authors=""))["status"] == "incomplete"
-    p.write_text(json.dumps([c, dict(c, doi=doi+"2", url=c["url"]+"2", raw=dict(raw, DOI=doi+"2"))]))
+    p.write_text(json.dumps([c, dict(c, doi=doi+"2", url=c["url"]+"2", raw=dict(raw, DOI=doi+"2"))]), encoding="utf-8")
     assert ld.Catalog([p]).search("a.json", src)["status"] == "ambiguous"
 
 
@@ -49,7 +49,7 @@ def test_work_year_is_only_a_lead(tmp_path):
                 author_name=[c["authors"]], publish_year=[2020]), dict(key="../invalid")])
     result = list(books.candidates(data, dict(src, work=c["work"])))
     p = tmp_path / "catalog.json"
-    p.write_text(json.dumps(result))
+    p.write_text(json.dumps(result), encoding="utf-8")
     assert len(result) == 1
     assert ld.Catalog([p]).search("a.json", src)["status"] == "review"
 
@@ -58,13 +58,13 @@ def test_end_to_end_preserves_existing_and_rejects_duplicates(tmp_path):
     d = tmp_path / "input"
     d.mkdir()
     p = tmp_path / "catalog.json"
-    p.write_text(json.dumps([c]))
+    p.write_text(json.dumps([c]), encoding="utf-8")
     manuscript = d / "a.json"
-    manuscript.write_text(json.dumps(dict(sources=[src, dict(src, id="2", url="existing")])))
+    manuscript.write_text(json.dumps(dict(sources=[src, dict(src, id="2", url="existing")])), encoding="utf-8")
     rows = ld.run(d, [p], tmp_path / "output")
     assert len(rows) == 1 and rows[0]["status"] == "matched"
-    assert "10.1000%2fa" in (tmp_path / "output/registry.json").read_text()
-    manuscript.write_text(json.dumps(dict(sources=[src, src])))
+    assert "10.1000%2fa" in (tmp_path / "output/registry.json").read_text(encoding="utf-8")
+    manuscript.write_text(json.dumps(dict(sources=[src, src])), encoding="utf-8")
     with pytest.raises(ValueError):
         ld.run(d, [p], tmp_path / "bad")
 
@@ -82,9 +82,9 @@ def test_recover_split_entry_only_as_lead():
 def test_empty_public_lookup_offline(tmp_path):
     d = tmp_path / "input"
     d.mkdir()
-    (d / "a.json").write_text(json.dumps(dict(sources=[dict(src, doi=doi)])))
+    (d / "a.json").write_text(json.dumps(dict(sources=[dict(src, doi=doi)])), encoding="utf-8")
     files = ld.collect(d, tmp_path / "cache")
-    assert len(files) == 4 and all(json.loads(p.read_text()) == [] for p in files)
+    assert len(files) == 4 and all(json.loads(p.read_text(encoding="utf-8")) == [] for p in files)
 
 
 def test_open_library_stops_at_quota(tmp_path, monkeypatch):
@@ -98,11 +98,11 @@ def test_open_library_stops_at_quota(tmp_path, monkeypatch):
     monkeypatch.setattr(books, "urlopen", limit)
     d = tmp_path / "input"
     d.mkdir()
-    (d / "a.json").write_text(json.dumps(dict(sources=[src, dict(src, id="2")])))
+    (d / "a.json").write_text(json.dumps(dict(sources=[src, dict(src, id="2")])), encoding="utf-8")
     for _ in range(2):
         books.run(d, tmp_path / "out")
     assert len(calls) == 1
-    assert all(x["status"] == "deferred" for x in json.loads((tmp_path / "out/books-log.json").read_text()))
+    assert all(x["status"] == "deferred" for x in json.loads((tmp_path / "out/books-log.json").read_text(encoding="utf-8")))
 
 
 def test_ordered_names_suffixes_and_first_author():
@@ -136,7 +136,7 @@ def test_work_leads_do_not_compete_but_another_doi_does(tmp_path):
     other = dict(c, provider="openalex", doi="10.1000/b", url="https://openalex.org/W123")
     for rows, expected in (([c, book], "matched"), ([book], "review"), ([c, other, book], "ambiguous"),
                            ([c, dict(other, doi=doi.upper())], "matched")):
-        p.write_text(json.dumps(rows))
+        p.write_text(json.dumps(rows), encoding="utf-8")
         result = ld.Catalog([p]).search("a.json", src)
         assert result["status"] == expected
         if expected != "matched":
@@ -148,23 +148,23 @@ def test_public_second_pass_obeys_pause_and_uses_extra(tmp_path, monkeypatch):
     import corroborate_doi
     d = tmp_path / "input"
     d.mkdir()
-    (d / "a.json").write_text(json.dumps(dict(sources=[src])))
+    (d / "a.json").write_text(json.dumps(dict(sources=[src])), encoding="utf-8")
     p = tmp_path / "crossref.json"
-    p.write_text("[]")
+    p.write_text("[]", encoding="utf-8")
     monkeypatch.setattr(ld, "collect", lambda *args: [p])
     calls = []
 
     def corroborate(rows, existing, cache, out):
         calls.append(rows[0]["status"])
-        out.write_text(json.dumps([c]))
+        out.write_text(json.dumps([c]), encoding="utf-8")
 
     monkeypatch.setattr(corroborate_doi, "corroborate", corroborate)
     throttle = tmp_path / "crossref-cache" / "retry-after.json"
     throttle.parent.mkdir()
-    throttle.write_text(json.dumps({"until": ld.time.time()+100}))
+    throttle.write_text(json.dumps({"until": ld.time.time()+100}), encoding="utf-8")
     assert ld.public_catalogs(d, [], tmp_path) == [p]
     assert not calls
-    throttle.write_text(json.dumps({"until": 0}))
+    throttle.write_text(json.dumps({"until": 0}), encoding="utf-8")
     files = ld.public_catalogs(d, [], tmp_path)
     assert calls == ["not_found"]
     assert ld.run(d, files, tmp_path / "out")[0]["status"] == "matched"
@@ -174,7 +174,7 @@ def test_issue_coordinates_never_replace_identity(tmp_path):
     record = dict(raw, page="23-48", volume="15", **{"container-title":["Journal of Politics"]})
     manuscript = dict(src, authors="Župan, Iva", venue="Journal of Politics 15(1): 23–48.")
     p = tmp_path / "c.json"
-    p.write_text(json.dumps([dict(c, raw=record)]))
+    p.write_text(json.dumps([dict(c, raw=record)]), encoding="utf-8")
     row = ld.Catalog([p]).search("a.json", manuscript)
     assert row["status"] == "review"
     assert row["candidates"][0]["issueEvidence"]["volume"]=="15"
@@ -198,7 +198,7 @@ def test_compare_cohort_cannot_count_prior_links_or_new_candidates():
 def test_unlinked_pdf_is_review_only(tmp_path):
     import hashlib
     from review_report import review_candidate_documents
-    (tmp_path/"a.json").write_text(json.dumps({"sources":[src]}))
+    (tmp_path/"a.json").write_text(json.dumps({"sources":[src]}), encoding="utf-8")
     row = dict(src, work="a.json", candidates=[c])
     old = [dict(name="a.json", discovery=[dict(id="1",status="unresolved")])]
     doc = dict(url="https://example.org/a.pdf", kind="PDF", text="A", pages=["A"], title="A",

@@ -64,11 +64,11 @@ def test_only_public_files_of_the_same_master(tmp_path):
       <accessCondition type="restriction on access">openAccess</accessCondition></mods></modsCollection>
       </metadata></record></ListRecords></OAI-PMH>"""
     page = tmp_path/"x.xml"
-    page.write_text(xml)
+    page.write_text(xml, encoding="utf-8")
     assert hr.open_files([tmp_path]) == {"https://urn.nsk.hr/urn:nbn:hr:114:123": "https://repozitorij.fpzg.unizg.hr/object/fpzg:5/FILE0"}
     for change in (xml.replace("openAccess", "closedAccess", 1), xml.replace("fpzg:5/", "fpzg:6/"),
                    xml.replace("<header/>", '<header status="deleted"/>')):
-        page.write_text(change)
+        page.write_text(change, encoding="utf-8")
         assert not hr.open_files([tmp_path])
 
 

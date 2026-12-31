@@ -105,7 +105,7 @@ class TestImport(unittest.TestCase):
                 self.assertEqual(0,fp.main())
             self.assertEqual('pdftotext',invoke.call_args.args[0][0])
             self.assertEqual(['test.json'],[p.name for p in out.iterdir()])
-            self.assertEqual(4,json.loads((out.parent/'data-stats.json').read_text())['test.PDF']['sources'])
+            self.assertEqual(4,json.loads((out.parent/'data-stats.json').read_text(encoding="utf-8"))['test.PDF']['sources'])
 
     def test_plain_contents_and_appendix_intro(self):
         doc,stats=fp.extract("Sadržaj\n1. UVOD\n8. ZAKLJUČAK\n9. LITERATURA\f"

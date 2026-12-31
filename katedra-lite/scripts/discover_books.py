@@ -64,7 +64,7 @@ def run(directory, out):
     cache.mkdir(exist_ok=True)
     sources = []
     for path in sorted(directory.glob("*.json")):
-        manuscript = json.loads(path.read_text())
+        manuscript = json.loads(path.read_text(encoding="utf-8"))
         recovered = hints(manuscript)
         for src in manuscript["sources"]:
             s = {**src, **recovered.get(src["id"], {})}
@@ -74,12 +74,12 @@ def run(directory, out):
     def publish():
         for name, obj in (("books", results), ("books-log", log)):
             tmp = out / (name+".tmp")
-            tmp.write_text(json.dumps(obj, ensure_ascii=False))
+            tmp.write_text(json.dumps(obj, ensure_ascii=False), encoding="utf-8")
             tmp.replace(out / (name+".json"))
 
     last = -10
     pause = cache / "limits.json"
-    until = json.loads(pause.read_text())["until"] if pause.exists() else 0
+    until = json.loads(pause.read_text(encoding="utf-8"))["until"] if pause.exists() else 0
     for s in sorted(sources, key=lambda x: bool(re.search(r"\d+\s*\(\d+\)|\d+[-–]\d+", x.get("venue") or ""))):
         url = query(s)
         dest = cache / (hashlib.sha256(url.encode()).hexdigest()+".json")
@@ -95,15 +95,15 @@ def run(directory, out):
                     data = json.load(r)
                 data["checkedAt"] = datetime.datetime.now(datetime.timezone.utc).isoformat()
                 tmp = dest.with_suffix(".tmp")
-                tmp.write_text(json.dumps(data))
+                tmp.write_text(json.dumps(data), encoding="utf-8")
                 tmp.replace(dest)
-            results.extend(candidates(json.loads(dest.read_text()), s))
+            results.extend(candidates(json.loads(dest.read_text(encoding="utf-8")), s))
         except (URLError, TimeoutError, ValueError, KeyError) as e:
             status = str(e.code) if isinstance(e, HTTPError) else "error"
             if status in ("429", "403", "503"):
                 from discover_crossref import delay
                 until = time.time() + delay(e.headers.get("Retry-After") if e.headers else None)
-                pause.write_text(json.dumps({"until": until}))
+                pause.write_text(json.dumps({"until": until}), encoding="utf-8")
         log.append(dict(work=s["work"], id=s["id"], status=status))
         if len(log) % 25 == 0:
             publish()
